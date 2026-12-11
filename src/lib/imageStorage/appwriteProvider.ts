@@ -6,6 +6,7 @@ import { createAdminClient } from '@/lib/appwrite/admin';
 import {
   bucketIdForFolder,
   buildStorageViewUrl,
+  fileIdPrefixForFolder,
   isOwnedStorageUrl,
   isOwnedStorageUrlInFolder,
   parseOwnedStorageUrl,
@@ -43,7 +44,7 @@ class AppwriteImageStorageProvider implements ImageStorageProvider {
 
     const file = await storage.createFile({
       bucketId,
-      fileId: ID.unique(),
+      fileId: `${fileIdPrefixForFolder(input.folder)}${ID.unique()}`,
       file: InputFile.fromBuffer(input.buffer, storedName),
     });
 

@@ -86,4 +86,21 @@ describe('AppwriteImageStorageProvider.upload', () => {
     expect(bucketId).toBe('product_images');
     expect(file.filename).toMatch(/^[A-Za-z0-9]+\.png$/);
   });
+
+  it.each(['contenido', 'productos', 'categorias'] as const)(
+    'prefixes the file id with the %s folder within the Appwrite id limit',
+    async (folder) => {
+      createFile.mockResolvedValue({ $id: 'new-file' });
+      await appwriteImageStorageProvider.upload({
+        folder,
+        buffer: Buffer.from('png'),
+        filename: 'a.png',
+        mimeType: 'image/png',
+      });
+
+      const [{ fileId }] = createFile.mock.calls[0] as [{ fileId: string }];
+      expect(fileId).toMatch(new RegExp(`^${folder}-[A-Za-z0-9]+$`));
+      expect(fileId.length).toBeLessThanOrEqual(36);
+    },
+  );
 });

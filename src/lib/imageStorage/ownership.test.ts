@@ -57,10 +57,23 @@ describe('isOwnedStorageUrl', () => {
 });
 
 describe('isOwnedStorageUrlInFolder', () => {
-  it('matches every folder against the single image bucket', () => {
-    expect(isOwnedStorageUrlInFolder(storageUrl('product_images'), 'contenido')).toBe(true);
-    expect(isOwnedStorageUrlInFolder(storageUrl('product_images'), 'productos')).toBe(true);
-    expect(isOwnedStorageUrlInFolder(storageUrl('product_images'), 'categorias')).toBe(true);
+  it.each(['contenido', 'productos', 'categorias'] as const)(
+    'matches a file whose id carries the %s folder prefix',
+    (folder) => {
+      const url = storageUrl('product_images', { fileId: `${folder}-abc123` });
+
+      expect(isOwnedStorageUrlInFolder(url, folder)).toBe(true);
+    },
+  );
+
+  it('rejects a file from another folder in the shared bucket', () => {
+    const url = storageUrl('product_images', { fileId: 'productos-abc123' });
+
+    expect(isOwnedStorageUrlInFolder(url, 'contenido')).toBe(false);
+  });
+
+  it('rejects a file without a folder prefix', () => {
+    expect(isOwnedStorageUrlInFolder(storageUrl('product_images'), 'contenido')).toBe(false);
   });
 
   it('rejects URLs in the retired buckets for any folder', () => {
