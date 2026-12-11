@@ -124,7 +124,7 @@ const COLLECTIONS = [
 const context = createProvisioningContext();
 
 await ensureBucket(context, {
-  id: 'content_images',
+  id: 'product_images',
   permissions: [PUBLIC_FILE_READ],
   fileSecurity: false,
   createOptions: {

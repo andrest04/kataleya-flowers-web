@@ -10,7 +10,7 @@ vi.mock('@/lib/appwrite/config', () => ({
 const { heroSlideSchema } = await import('./heroSlide');
 
 const IMAGE_URL =
-  'https://nyc.cloud.appwrite.io/v1/storage/buckets/content_images/files/file-1/view?project=proj-test';
+  'https://nyc.cloud.appwrite.io/v1/storage/buckets/product_images/files/file-1/view?project=proj-test';
 
 function slide(ctaValue: string) {
   return {
