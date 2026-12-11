@@ -56,6 +56,15 @@ async function findFile(bucketId, fileId) {
   }
 }
 
+function isSameCompleteFile(source, copy) {
+  return (
+    copy !== null &&
+    copy.chunksUploaded === copy.chunksTotal &&
+    copy.sizeOriginal === source.sizeOriginal &&
+    copy.signature === source.signature
+  );
+}
+
 function extensionOf(name) {
   const dot = name.lastIndexOf('.');
   return dot === -1 ? '' : name.slice(dot + 1).toLowerCase();
@@ -76,12 +85,14 @@ for (const sourceBucket of SOURCE_BUCKETS) {
     const label = `${sourceBucket}/${file.$id} (${file.name})`;
     const existing = await findFile(TARGET_BUCKET, file.$id);
     if (existing) {
-      if (existing.sizeOriginal === file.sizeOriginal) {
+      if (isSameCompleteFile(file, existing)) {
         alreadyThere += 1;
         console.log(`  = ${label} ya está en ${TARGET_BUCKET}`);
       } else {
         problems += 1;
-        console.warn(`  ! ${label}: ya existe otro archivo con ese ID en ${TARGET_BUCKET}`);
+        console.warn(
+          `  ! ${label}: en ${TARGET_BUCKET} hay un archivo incompleto o distinto con ese ID. Bórralo de ${TARGET_BUCKET} y vuelve a correr el script`,
+        );
       }
       continue;
     }
@@ -106,6 +117,11 @@ for (const sourceBucket of SOURCE_BUCKETS) {
       file: InputFile.fromBuffer(new Uint8Array(bytes), file.name),
       permissions: file.$permissions,
     });
+    if (!isSameCompleteFile(file, await findFile(TARGET_BUCKET, file.$id))) {
+      problems += 1;
+      console.warn(`  ! ${label}: la copia en ${TARGET_BUCKET} no coincide con el original`);
+      continue;
+    }
     copied += 1;
     console.log(`  + ${label} copiado`);
   }
@@ -154,4 +170,8 @@ for (const collection of collections) {
 console.log(
   `\nListo. Archivos copiados: ${copied}, ya estaban: ${alreadyThere}. Filas ${apply ? 'actualizadas' : 'por actualizar'}: ${changedDocs}.`,
 );
-if (!apply) console.log('No cambié nada. Vuelve a correrlo con --apply.');
+console.log(
+  apply
+    ? 'Después de desplegar, vuelve a correrlo con --apply antes de borrar los buckets viejos.'
+    : 'No cambié nada. Vuelve a correrlo con --apply.',
+);
