@@ -3,8 +3,8 @@ import { describe, expect, it, vi } from 'vitest';
 vi.mock('@/lib/appwrite/config', () => ({
   APPWRITE_BUCKETS: {
     products: 'product_images',
-    categories: 'category_images',
-    content: 'content_images',
+    categories: 'product_images',
+    content: 'product_images',
   },
   getAppwriteConfig: () => ({
     endpoint: 'https://nyc.cloud.appwrite.io/v1',
@@ -26,13 +26,16 @@ function storageUrl(
 
 describe('isOwnedStorageUrl', () => {
   it('accepts a view URL on the configured host, project, and bucket', () => {
-    expect(isOwnedStorageUrl(storageUrl('content_images'))).toBe(true);
     expect(isOwnedStorageUrl(storageUrl('product_images'))).toBe(true);
-    expect(isOwnedStorageUrl(storageUrl('category_images'))).toBe(true);
+  });
+
+  it('rejects the retired category and content buckets', () => {
+    expect(isOwnedStorageUrl(storageUrl('content_images'))).toBe(false);
+    expect(isOwnedStorageUrl(storageUrl('category_images'))).toBe(false);
   });
 
   it('rejects a URL on the wrong host', () => {
-    expect(isOwnedStorageUrl(storageUrl('content_images', { host: 'fra.cloud.appwrite.io' }))).toBe(
+    expect(isOwnedStorageUrl(storageUrl('product_images', { host: 'fra.cloud.appwrite.io' }))).toBe(
       false,
     );
   });
@@ -42,7 +45,7 @@ describe('isOwnedStorageUrl', () => {
   });
 
   it('rejects a URL with the wrong project', () => {
-    expect(isOwnedStorageUrl(storageUrl('content_images', { project: 'other-project' }))).toBe(
+    expect(isOwnedStorageUrl(storageUrl('product_images', { project: 'other-project' }))).toBe(
       false,
     );
   });
@@ -54,21 +57,21 @@ describe('isOwnedStorageUrl', () => {
 });
 
 describe('isOwnedStorageUrlInFolder', () => {
-  it('matches when the URL belongs to the folder bucket', () => {
-    expect(isOwnedStorageUrlInFolder(storageUrl('content_images'), 'contenido')).toBe(true);
+  it('matches every folder against the single image bucket', () => {
+    expect(isOwnedStorageUrlInFolder(storageUrl('product_images'), 'contenido')).toBe(true);
     expect(isOwnedStorageUrlInFolder(storageUrl('product_images'), 'productos')).toBe(true);
-    expect(isOwnedStorageUrlInFolder(storageUrl('category_images'), 'categorias')).toBe(true);
+    expect(isOwnedStorageUrlInFolder(storageUrl('product_images'), 'categorias')).toBe(true);
   });
 
-  it('rejects an owned URL that belongs to a different folder', () => {
-    expect(isOwnedStorageUrlInFolder(storageUrl('product_images'), 'contenido')).toBe(false);
-    expect(isOwnedStorageUrlInFolder(storageUrl('content_images'), 'productos')).toBe(false);
+  it('rejects URLs in the retired buckets for any folder', () => {
+    expect(isOwnedStorageUrlInFolder(storageUrl('content_images'), 'contenido')).toBe(false);
+    expect(isOwnedStorageUrlInFolder(storageUrl('category_images'), 'categorias')).toBe(false);
   });
 
   it('rejects a URL that is not owned even if the path names the folder bucket', () => {
     expect(
       isOwnedStorageUrlInFolder(
-        storageUrl('content_images', { host: 'fra.cloud.appwrite.io' }),
+        storageUrl('product_images', { host: 'fra.cloud.appwrite.io' }),
         'contenido',
       ),
     ).toBe(false);
