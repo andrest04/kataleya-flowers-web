@@ -20,10 +20,12 @@ export const APPWRITE_COLLECTIONS = {
   siteSettings: 'site_settings',
 } as const;
 
+// El plan Free de Appwrite permite 1 bucket por proyecto, así que las tres
+// carpetas de imágenes comparten el bucket product_images.
 export const APPWRITE_BUCKETS = {
   products: 'product_images',
-  categories: 'category_images',
-  content: 'content_images',
+  categories: 'product_images',
+  content: 'product_images',
 } as const;
 
 export type AppwriteCollectionIds = typeof APPWRITE_COLLECTIONS;

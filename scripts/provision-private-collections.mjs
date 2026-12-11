@@ -36,7 +36,7 @@ const COLLECTIONS = [
   { id: 'flower_type_assignments', name: 'Flower Type Assignments', ...EXISTING },
 ];
 
-const PUBLIC_BUCKETS = ['product_images', 'category_images'];
+const PUBLIC_BUCKETS = ['product_images'];
 
 const context = createProvisioningContext();
 

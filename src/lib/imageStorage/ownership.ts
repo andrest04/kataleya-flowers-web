@@ -71,8 +71,14 @@ export function isOwnedStorageUrl(url: string): boolean {
   return parseOwnedStorageUrl(url) !== null;
 }
 
+export function fileIdPrefixForFolder(folder: AllowedImageFolder): string {
+  return `${folder}-`;
+}
+
 export function isOwnedStorageUrlInFolder(url: string, folder: AllowedImageFolder): boolean {
-  return parseOwnedStorageUrl(url)?.bucketId === FOLDER_BUCKETS[folder];
+  const owned = parseOwnedStorageUrl(url);
+  if (!owned) return false;
+  return owned.bucketId === FOLDER_BUCKETS[folder] && owned.fileId.startsWith(fileIdPrefixForFolder(folder));
 }
 
 export function bucketIdForFolder(folder: AllowedImageFolder): string {
