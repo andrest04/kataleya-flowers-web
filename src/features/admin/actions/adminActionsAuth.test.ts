@@ -39,6 +39,8 @@ vi.mock('next/cache', async (importOriginal) => {
   };
 });
 
+vi.stubEnv('DATABASE_URL', 'postgresql://user:pass@database.invalid/db');
+
 const actionsDir = path.dirname(fileURLToPath(import.meta.url));
 const srcDir = path.resolve(actionsDir, '../../..');
 

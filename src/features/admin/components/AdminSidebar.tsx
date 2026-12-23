@@ -14,19 +14,16 @@ const NAV_LINKS = [
   { href: '/admin/categorias', label: 'Categorías', icon: Tags },
   { href: '/admin/productos', label: 'Productos', icon: Flower2 },
   { href: '/admin/reclamos', label: 'Reclamos', icon: ClipboardList },
+  { href: '/admin/administradores', label: 'Administradores', icon: Users },
 ];
 
-const ADMINISTRATORS_LINK = { href: '/admin/administradores', label: 'Administradores', icon: Users };
-
-export default function AdminSidebar({ showAdministrators }: { showAdministrators: boolean }) {
+export default function AdminSidebar() {
   const pathname = usePathname();
   const navRef = useRef<HTMLElement>(null);
 
   useEffect(() => {
     navRef.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
   }, [pathname]);
-
-  const links = showAdministrators ? [...NAV_LINKS, ADMINISTRATORS_LINK] : NAV_LINKS;
 
   return (
     <aside className="fixed inset-x-0 bottom-0 z-50 flex min-h-0 items-stretch border-t border-(--color-border) bg-(--color-white) px-2 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:sticky md:top-0 md:h-dvh md:w-60 md:shrink-0 md:flex-col md:border-t-0 md:border-r md:px-4 md:py-6">
@@ -43,7 +40,7 @@ export default function AdminSidebar({ showAdministrators }: { showAdministrator
           aria-label="Navegación de administración"
           className="flex h-full items-stretch gap-1 overflow-x-auto md:block md:h-auto md:space-y-1 md:overflow-visible"
         >
-          {links.map(({ href, label, icon: Icon }) => {
+          {NAV_LINKS.map(({ href, label, icon: Icon }) => {
             const isActive =
               href === '/admin' ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
 

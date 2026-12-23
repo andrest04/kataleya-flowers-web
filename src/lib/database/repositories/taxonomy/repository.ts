@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-import { APPWRITE_COLLECTIONS } from '@/lib/appwrite/config';
+import { COLLECTIONS } from '@/lib/database/collections';
 import { chunkIds, type DocumentRecord, type DocumentStore } from '@/lib/database/types';
 
 import type {
@@ -12,7 +12,7 @@ import type {
   TaxonomyUsage,
 } from './types';
 
-const C = APPWRITE_COLLECTIONS;
+const C = COLLECTIONS;
 
 interface ProductNameRecord extends DocumentRecord {
   name: string;

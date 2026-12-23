@@ -1,12 +1,12 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { APPWRITE_COLLECTIONS } from '@/lib/appwrite/config';
+import { COLLECTIONS } from '@/lib/database/collections';
 import { createFakeDocumentStore, type FakeDocumentStore } from '@/lib/database/testUtils/fakeDocumentStore';
 
-import { createTaxonomyRepository } from './appwriteRepository';
+import { createTaxonomyRepository } from './repository';
 import type { ColorRepoRow, FlowerTypeRepoRow, TaxonomyRepository } from './types';
 
-const C = APPWRITE_COLLECTIONS;
+const C = COLLECTIONS;
 
 function seedColor(store: FakeDocumentStore, overrides: Partial<ColorRepoRow> = {}): ColorRepoRow {
   const doc: ColorRepoRow = {

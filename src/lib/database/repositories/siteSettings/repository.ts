@@ -1,9 +1,9 @@
-import { APPWRITE_COLLECTIONS } from '@/lib/appwrite/config';
+import { COLLECTIONS } from '@/lib/database/collections';
 
 import type { DocumentStore } from '../../types';
 import type { SiteSettingsRecord, SiteSettingsRepository, SiteSettingsWritePayload } from './types';
 
-const SITE_SETTINGS_COLLECTION_ID = APPWRITE_COLLECTIONS.siteSettings;
+const SITE_SETTINGS_COLLECTION_ID = COLLECTIONS.siteSettings;
 const SITE_SETTINGS_DOCUMENT_ID = 'default';
 
 function toDocumentData(payload: SiteSettingsWritePayload): Record<string, unknown> {

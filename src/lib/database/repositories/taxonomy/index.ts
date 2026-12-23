@@ -1,6 +1,6 @@
 import { documentStore } from '@/lib/database';
 
-import { createTaxonomyRepository } from './appwriteRepository';
+import { createTaxonomyRepository } from './repository';
 import type { TaxonomyRepository } from './types';
 
 export const taxonomyRepository: TaxonomyRepository = createTaxonomyRepository(documentStore);

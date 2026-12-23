@@ -25,18 +25,6 @@ const SECURITY_HEADERS = [
   },
 ];
 
-const FALLBACK_IMAGE_STORAGE_ORIGIN = "https://nyc.cloud.appwrite.io";
-
-function imageStorageOrigin(): string {
-  const endpoint = process.env.APPWRITE_ENDPOINT;
-  if (!endpoint) return FALLBACK_IMAGE_STORAGE_ORIGIN;
-  try {
-    return new URL(endpoint).origin;
-  } catch {
-    return FALLBACK_IMAGE_STORAGE_ORIGIN;
-  }
-}
-
 function r2ImageOrigin(): string {
   const publicUrl = process.env.R2_PUBLIC_URL?.trim();
   if (!publicUrl) return "";
@@ -48,13 +36,11 @@ function r2ImageOrigin(): string {
   }
 }
 
-const IMAGE_ORIGINS = [imageStorageOrigin(), r2ImageOrigin()].filter(Boolean).join(" ");
-
 const CSP_REPORT_ONLY = [
   "default-src 'self'",
   "script-src 'self' 'unsafe-inline' 'unsafe-eval' https://va.vercel-scripts.com https://www.googletagmanager.com",
   "style-src 'self' 'unsafe-inline'",
-  `img-src 'self' data: blob: ${IMAGE_ORIGINS} https://*.google-analytics.com https://www.googletagmanager.com`,
+  `img-src 'self' data: blob: ${r2ImageOrigin()} https://*.google-analytics.com https://www.googletagmanager.com`,
   "font-src 'self' data:",
   "connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com",
   "frame-src 'self' https://www.google.com",

@@ -68,7 +68,7 @@ async function cleanUpDeletedProductImages(imageUrls: string[]): Promise<string 
   return 'Los productos se eliminaron, pero no se pudieron limpiar algunas imágenes.';
 }
 
-async function getAppwriteProductSlug(productId: string): Promise<string | null> {
+async function getProductSlug(productId: string): Promise<string | null> {
   return productsRepository.getSlugById(productId);
 }
 
@@ -169,7 +169,7 @@ export async function updateProduct(
           : Promise.resolve(),
       ]),
       productsRepository.getCategorySlug(idParsed.data),
-      getAppwriteProductSlug(idParsed.data),
+      getProductSlug(idParsed.data),
       productsRepository.getImageUrls(idParsed.data),
     ]);
 
@@ -302,7 +302,7 @@ export async function reorderProducts(ids: string[]): Promise<ProductActionResul
     if (!parsed.success) {
       return { success: false, error: 'Lista de productos inválida.', code: 'VALIDATION' };
     }
-    await productsRepository.reorderProductsAppwrite(parsed.data.ids);
+    await productsRepository.reorderProducts(parsed.data.ids);
     BASE_REVALIDATE_PATHS.forEach((path) => revalidatePath(path));
     updateTag('catalog-products');
     updateTag('catalog-categories');
@@ -329,7 +329,7 @@ export async function toggleProductStatus(
 
     const meta = await productsRepository.getCategorySlug(idParsed.data);
     await productsRepository.setProductActive(idParsed.data, isActive);
-    const slug = await getAppwriteProductSlug(idParsed.data);
+    const slug = await getProductSlug(idParsed.data);
     await revalidateProductPaths(slug ?? undefined, meta?.categoryId);
     return { success: true };
   } catch (err) {

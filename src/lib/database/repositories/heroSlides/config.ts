@@ -1,4 +1,4 @@
-import { APPWRITE_COLLECTIONS } from '@/lib/appwrite/config';
+import { COLLECTIONS } from '@/lib/database/collections';
 import type { OrderableCollectionConfig } from '@/lib/database/orderableCollection/types';
 import type { DocumentRecord } from '@/lib/database/types';
 
@@ -62,7 +62,7 @@ function toDocumentData(payload: HeroSlideWritePayload): Record<string, unknown>
 }
 
 export const heroSlideConfig: OrderableCollectionConfig<HeroSlide, HeroSlideWritePayload> = {
-  collectionId: APPWRITE_COLLECTIONS.heroSlides,
+  collectionId: COLLECTIONS.heroSlides,
   assetUrlField: 'imageUrl',
   toRow,
   toDocumentData,

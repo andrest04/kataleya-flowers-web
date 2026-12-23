@@ -1,12 +1,12 @@
 import { randomUUID } from 'node:crypto';
 
-import { APPWRITE_COLLECTIONS } from '@/lib/appwrite/config';
-import { deleteKnownProductRelations } from '@/lib/database/repositories/products';
+import { COLLECTIONS } from '@/lib/database/collections';
+import { deleteKnownProductRelations } from '@/lib/database/repositories/products/repository';
 
 import { chunkIds, type DocumentRecord, type DocumentStore } from '../../types';
 import type { Category, CategoryRepository, CategoryWritePayload } from './types';
 
-const C = APPWRITE_COLLECTIONS;
+const C = COLLECTIONS;
 
 interface CategoryDocRecord extends DocumentRecord {
   name: string;

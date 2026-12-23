@@ -1,13 +1,13 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { APPWRITE_COLLECTIONS } from '@/lib/appwrite/config';
+import { COLLECTIONS } from '@/lib/database/collections';
 import { createFakeDocumentStore, type FakeDocumentStore } from '@/lib/database/testUtils/fakeDocumentStore';
 import type { DocumentRecord } from '@/lib/database/types';
 
-import { createProductsRepository } from './appwriteRepository';
+import { createProductsRepository } from './repository';
 import type { ProductsRepository } from './types';
 
-const C = APPWRITE_COLLECTIONS;
+const C = COLLECTIONS;
 
 interface SeedProductOverrides {
   id: string;
@@ -512,13 +512,13 @@ describe('createProductsRepository', () => {
     });
   });
 
-  describe('reorderProductsAppwrite', () => {
+  describe('reorderProducts', () => {
     it('reassigns the requested displayOrder slots in the given order', async () => {
       seedProduct(store, { id: 'a', display_order: 1 });
       seedProduct(store, { id: 'b', display_order: 2 });
       seedProduct(store, { id: 'c', display_order: 3 });
 
-      await repository.reorderProductsAppwrite(['c', 'a', 'b']);
+      await repository.reorderProducts(['c', 'a', 'b']);
 
       const all = await repository.listAdmin();
       const byId = new Map(all.map((product) => [product.id, product.displayOrder]));
@@ -530,7 +530,7 @@ describe('createProductsRepository', () => {
     it('aborts without changes when some ids no longer exist', async () => {
       seedProduct(store, { id: 'a', display_order: 1 });
 
-      await expect(repository.reorderProductsAppwrite(['a', 'missing'])).resolves.toBeUndefined();
+      await expect(repository.reorderProducts(['a', 'missing'])).resolves.toBeUndefined();
 
       await expect(store.getById(C.products, 'a')).resolves.toMatchObject({ display_order: 1 });
     });

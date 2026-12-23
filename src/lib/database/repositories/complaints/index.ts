@@ -1,6 +1,6 @@
 import { documentStore } from '@/lib/database';
 
-import { createComplaintsRepository } from './appwriteRepository';
+import { createComplaintsRepository } from './repository';
 
 export const complaintsRepository = createComplaintsRepository(documentStore);
 

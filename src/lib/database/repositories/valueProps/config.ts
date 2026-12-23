@@ -1,4 +1,4 @@
-import { APPWRITE_COLLECTIONS } from '@/lib/appwrite/config';
+import { COLLECTIONS } from '@/lib/database/collections';
 import type { OrderableCollectionConfig } from '@/lib/database/orderableCollection/types';
 import type { DocumentRecord } from '@/lib/database/types';
 
@@ -53,7 +53,7 @@ function toDocumentData(payload: ValuePropWritePayload): Record<string, unknown>
 }
 
 export const valuePropConfig: OrderableCollectionConfig<ValueProp, ValuePropWritePayload> = {
-  collectionId: APPWRITE_COLLECTIONS.valueProps,
+  collectionId: COLLECTIONS.valueProps,
   toRow,
   toDocumentData,
 };

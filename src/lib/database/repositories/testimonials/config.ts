@@ -1,4 +1,4 @@
-import { APPWRITE_COLLECTIONS } from '@/lib/appwrite/config';
+import { COLLECTIONS } from '@/lib/database/collections';
 import type { OrderableCollectionConfig } from '@/lib/database/orderableCollection/types';
 import type { DocumentRecord } from '@/lib/database/types';
 
@@ -50,7 +50,7 @@ function toDocumentData(payload: TestimonialWritePayload): Record<string, unknow
 }
 
 export const testimonialConfig: OrderableCollectionConfig<Testimonial, TestimonialWritePayload> = {
-  collectionId: APPWRITE_COLLECTIONS.testimonials,
+  collectionId: COLLECTIONS.testimonials,
   assetUrlField: 'photoUrl',
   toRow,
   toDocumentData,

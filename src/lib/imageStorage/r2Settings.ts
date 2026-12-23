@@ -29,12 +29,11 @@ function publicOrigin(value: string): string {
   return url.origin;
 }
 
-export function readR2Settings(env: Record<string, string | undefined>): R2Settings | null {
+export function readR2Settings(env: Record<string, string | undefined>): R2Settings {
   const [accountId, accessKeyId, secretAccessKey, bucket, publicUrl] = VARIABLES.map(
     (name) => env[name]?.trim() ?? '',
   );
   const missing = VARIABLES.filter((name) => !env[name]?.trim());
-  if (missing.length === VARIABLES.length) return null;
   if (missing.length > 0) {
     throw new Error(`Incomplete R2 configuration, missing: ${missing.join(', ')}.`);
   }

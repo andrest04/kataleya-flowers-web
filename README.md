@@ -11,7 +11,9 @@ Landing + panel de administración para **Kataleya Flowers**, florería con 32+ 
 - **Drag & Drop:** @dnd-kit/react — reordenamiento de categorías
 - **Iconos:** lucide-react (react-icons queda solo en `Footer.tsx`, legado)
 - **Componentes:** Radix UI primitives + design system propio en `src/components/ui`
-- **Backend:** Appwrite — único backend (Auth + DB + Storage)
+- **Base de datos:** Neon (Postgres) con `pg`
+- **Login:** better-auth, sobre la misma base
+- **Fotos:** Cloudflare R2, comprimidas con sharp
 - **Email:** Resend — envío transaccional (libro de reclamaciones)
 - **Validación:** zod
 - **Testing:** Playwright (e2e)
@@ -32,8 +34,9 @@ Fija — variables en `globals.css`, nunca valores hardcodeados en código:
 
 ## Requisitos
 
-- Node.js 20+
-- Un proyecto de [Appwrite](https://appwrite.io) con base de datos, storage, Team `admins` y las colecciones/buckets esperados por `src/lib/appwrite/config.ts`
+- Node.js 24+ (los scripts importan archivos `.ts`)
+- Un proyecto de [Neon](https://neon.com)
+- Un bucket de [Cloudflare R2](https://developers.cloudflare.com/r2/) con dominio propio
 - Una API key de [Resend](https://resend.com)
 
 ## Setup
@@ -48,17 +51,22 @@ npm run dev                  # http://localhost:3000
 
 | Variable | Descripción |
 | --- | --- |
-| `APPWRITE_ENDPOINT` | URL del endpoint de Appwrite |
-| `APPWRITE_PROJECT_ID` | ID del proyecto Appwrite |
-| `APPWRITE_API_KEY` | API key server-side de Appwrite |
+| `DATABASE_URL` | Conexión de Neon con pooler, la que usa la web |
+| `DATABASE_URL_UNPOOLED` | Conexión directa de Neon, solo para los scripts |
+| `BETTER_AUTH_SECRET` | Firma las sesiones; 32 caracteres o más |
+| `SITE_URL` | Origen público de los enlaces de contraseña; si falta usa `BUSINESS.website` |
+| `R2_ACCOUNT_ID` / `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY` / `R2_BUCKET` / `R2_PUBLIC_URL` | Almacén de fotos; se necesitan las cinco |
 | `RESEND_API_KEY` | API key de Resend |
 | `RESEND_FROM_EMAIL` | Remitente de los emails transaccionales |
 | `COMPLAINTS_NOTIFY_EMAIL` | Email interno que recibe copia de cada hoja de reclamación |
 | `E2E_ADMIN_EMAIL` / `E2E_ADMIN_PASSWORD` | Credenciales de un admin real, solo para los specs e2e de admin |
 
-Los IDs de base de datos, colecciones y buckets de Appwrite son constantes de código en `src/lib/appwrite/config.ts` (deterministas en todo ambiente) — no van en el env.
+Antes del primer arranque, crea las tablas y el primer administrador:
 
-⚠️ El Team `admins` de Appwrite debe estar seedeado con al menos un usuario, o todo `/admin` queda bloqueado.
+```bash
+node --env-file=.env scripts/migrate-neon.mjs --apply
+node --env-file=.env scripts/create-admin.mjs --email=ana@dominio.com --name="Ana Pérez" --apply
+```
 
 ## Comandos
 
@@ -95,7 +103,9 @@ src/
 └── lib/
     ├── constants.ts          # BUSINESS — única fuente de datos de contacto
     ├── navigation.ts          # NAV_LINKS
-    └── appwrite/               # config, auth/session, repositories/*
+    ├── auth/                    # login y administradores (better-auth)
+    ├── database/                # DocumentStore sobre Neon + repositories/*
+    └── imageStorage/            # fotos en R2
 ```
 
 ## Funcionalidades
@@ -104,8 +114,8 @@ src/
 | --- | --- |
 | Landing pública | Hero, catálogo, testimonios, about, contacto |
 | Catálogo público | Búsqueda + filtros (texto, categoría, precio, colores, flores), lightbox, URLs shareables |
-| Auth admin | Appwrite Auth + verificación de membresía en Team `admins` |
-| Admin — Productos/Categorías | CRUD completo, reorder drag-and-drop, upload de imágenes a Appwrite Storage |
+| Auth admin | better-auth sin registro público + rol `admin`; invitaciones desde `/admin/administradores` |
+| Admin — Productos/Categorías | CRUD completo, reorder drag-and-drop, upload de imágenes a R2 |
 | Libro de reclamaciones | Formulario público (`/libro-de-reclamaciones`) + panel admin (`/admin/reclamos`), notificación por email vía Resend |
 | E2E | Playwright — `phase1-verify` es el baseline de regresión |
 

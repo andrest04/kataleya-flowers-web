@@ -1,16 +1,20 @@
-import { describe, expect, it, vi } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@/lib/appwrite/config', () => ({
-  getAppwriteConfig: () => ({
-    endpoint: 'https://nyc.cloud.appwrite.io/v1',
-    projectId: 'proj-test',
-  }),
-}));
+import { promoBannerSchema } from './promoBanner';
 
-const { promoBannerSchema } = await import('./promoBanner');
+const IMAGE_URL = 'https://img.example.com/contenido/file-1/1600.webp';
 
-const IMAGE_URL =
-  'https://nyc.cloud.appwrite.io/v1/storage/buckets/product_images/files/file-1/view?project=proj-test';
+beforeAll(() => {
+  vi.stubEnv('R2_ACCOUNT_ID', 'a'.repeat(32));
+  vi.stubEnv('R2_ACCESS_KEY_ID', 'key');
+  vi.stubEnv('R2_SECRET_ACCESS_KEY', 'secret');
+  vi.stubEnv('R2_BUCKET', 'kataleya-images');
+  vi.stubEnv('R2_PUBLIC_URL', 'https://img.example.com');
+});
+
+afterAll(() => {
+  vi.unstubAllEnvs();
+});
 
 function banner(ctaValue: string) {
   return {

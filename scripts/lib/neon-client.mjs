@@ -1,6 +1,6 @@
 import { Client, types } from 'pg';
 
-import { withVerifiedTls } from '../../src/lib/database/dataProvider.ts';
+import { withVerifiedTls } from '../../src/lib/database/neon/connection.ts';
 
 const NUMERIC_OID = 1700;
 

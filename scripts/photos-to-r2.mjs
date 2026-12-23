@@ -1,6 +1,6 @@
-// Sube a Cloudflare R2 las fotos de una copia hecha con backup-appwrite.mjs, en los tamaños
-// que usa la web. No lee ni cambia nada en Appwrite: las URLs guardadas en la base de datos
-// se cambian después, en otro paso, con el archivo url-map.json que deja este script.
+// Sube a Cloudflare R2 las fotos de la última copia de Appwrite (22-12-2026), en los tamaños
+// que usa la web. Deja el archivo url-map.json, que import-to-neon.mjs usa para cambiar las URLs
+// guardadas en la base de datos.
 //
 // Uso:
 //   node scripts/photos-to-r2.mjs <carpeta-de-la-copia>                           # solo prueba
@@ -44,7 +44,6 @@ if (apply) {
   } catch (error) {
     fail(error.message);
   }
-  if (!settings) fail('Faltan las variables R2_* (usa node --env-file=.env)');
 }
 
 console.log(apply ? 'modo: subir fotos' : 'modo: prueba (agrega --apply para subir las fotos)');

@@ -1,7 +1,6 @@
 import type {
   BulkDeleteOperation,
   BulkUpdateOperation,
-  CreateOptions,
   DocumentRecord,
   DocumentStore,
   QuerySpec,
@@ -13,7 +12,6 @@ type StoredDocument = DocumentRecord & Record<string, unknown>;
 export interface FakeDocumentStore extends DocumentStore {
   reset(): void;
   seed<T extends DocumentRecord>(collectionId: string, doc: T): void;
-  permissionsOf(collectionId: string, id: string): string[] | undefined;
 }
 
 function matchesEqual(doc: StoredDocument, equal: QuerySpec['equal']): boolean {
@@ -50,22 +48,11 @@ function project<T extends DocumentRecord>(doc: StoredDocument, select?: string[
 
 class InMemoryDocumentStore implements FakeDocumentStore {
   private readonly collections = new Map<string, Map<string, StoredDocument>>();
-  private readonly permissions = new Map<string, string[]>();
 
-  private permissionKey(collectionId: string, id: string): string {
-    return `${collectionId}/${id}`;
-  }
-
-  private insert(collectionId: string, id: string, data: Record<string, unknown>, options?: CreateOptions): StoredDocument {
+  private insert(collectionId: string, id: string, data: Record<string, unknown>): StoredDocument {
     const now = new Date().toISOString();
     const doc: StoredDocument = { ...data, id, createdAt: now, updatedAt: now };
     this.collection(collectionId).set(id, doc);
-    const key = this.permissionKey(collectionId, id);
-    if (options?.permissions) {
-      this.permissions.set(key, [...options.permissions]);
-    } else {
-      this.permissions.delete(key);
-    }
     return doc;
   }
 
@@ -120,9 +107,8 @@ class InMemoryDocumentStore implements FakeDocumentStore {
     collectionId: string,
     id: string,
     data: Record<string, unknown>,
-    options?: CreateOptions,
   ): Promise<T> {
-    return project<T>(this.insert(collectionId, id, data, options));
+    return project<T>(this.insert(collectionId, id, data));
   }
 
   async update<T extends DocumentRecord>(
@@ -142,7 +128,6 @@ class InMemoryDocumentStore implements FakeDocumentStore {
 
   async delete(collectionId: string, id: string): Promise<void> {
     this.collection(collectionId).delete(id);
-    this.permissions.delete(this.permissionKey(collectionId, id));
   }
 
   async increment(
@@ -154,7 +139,7 @@ class InMemoryDocumentStore implements FakeDocumentStore {
   ): Promise<number> {
     const existing = this.collection(collectionId).get(id);
     if (!existing) {
-      this.insert(collectionId, id, { ...createData, [attribute]: by }, { permissions: [] });
+      this.insert(collectionId, id, { ...createData, [attribute]: by });
       return by;
     }
 
@@ -203,16 +188,10 @@ class InMemoryDocumentStore implements FakeDocumentStore {
 
   reset(): void {
     this.collections.clear();
-    this.permissions.clear();
   }
 
   seed<T extends DocumentRecord>(collectionId: string, doc: T): void {
     this.collection(collectionId).set(doc.id, { ...doc } as StoredDocument);
-  }
-
-  permissionsOf(collectionId: string, id: string): string[] | undefined {
-    const recorded = this.permissions.get(this.permissionKey(collectionId, id));
-    return recorded ? [...recorded] : undefined;
   }
 }
 

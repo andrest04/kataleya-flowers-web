@@ -1,13 +1,6 @@
-import { describe, expect, it, vi } from 'vitest';
+import { describe, expect, it } from 'vitest';
 
-vi.mock('@/lib/appwrite/config', () => ({
-  getAppwriteConfig: () => ({
-    endpoint: 'https://nyc.cloud.appwrite.io/v1',
-    projectId: 'proj-test',
-  }),
-}));
-
-const { discoverTileSchema, isPublicSiteImagePath } = await import('./discoverTile');
+import { discoverTileSchema, isPublicSiteImagePath } from './discoverTile';
 
 function tile(overrides: { href?: string; imageUrl?: string } = {}) {
   return {

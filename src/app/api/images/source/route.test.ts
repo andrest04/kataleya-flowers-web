@@ -5,10 +5,6 @@ vi.mock('@/features/admin/utils/auth', () => ({
   AdminAuthError: class extends Error {},
   requireAdmin: () => Promise.resolve(),
 }));
-vi.mock('@/lib/appwrite/config', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@/lib/appwrite/config')>()),
-  getAppwriteConfig: () => ({ endpoint: 'https://nyc.cloud.appwrite.io/v1', projectId: 'proj-test' }),
-}));
 
 const { GET } = await import('./route');
 
@@ -34,10 +30,7 @@ afterEach(() => {
 });
 
 describe('GET /api/images/source', () => {
-  it.each([
-    'https://img.example.com/productos/a/1600.webp',
-    'https://nyc.cloud.appwrite.io/v1/storage/buckets/product_images/files/a/view?project=proj-test',
-  ])('proxies the owned URL %s without following redirects', async (url) => {
+  it.each(['https://img.example.com/productos/a/1600.webp'])('proxies the owned URL %s without following redirects', async (url) => {
     const image = await sharp({ create: { width: 2, height: 2, channels: 3, background: 'red' } }).webp().toBuffer();
     fetchMock.mockResolvedValue(new Response(new Uint8Array(image)));
 
@@ -49,6 +42,7 @@ describe('GET /api/images/source', () => {
   });
 
   it.each([
+    'https://nyc.cloud.appwrite.io/v1/storage/buckets/product_images/files/a/view?project=proj-test',
     'https://evil.example/productos/a/1600.webp',
     'https://img.example.com@evil.example/productos/a/1600.webp',
     'https://img.example.com/productos/%2e%2e/1600.webp',

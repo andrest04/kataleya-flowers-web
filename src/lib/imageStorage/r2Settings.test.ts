@@ -11,9 +11,10 @@ const FULL = {
 };
 
 describe('readR2Settings', () => {
-  it('returns null when no variable is set', () => {
-    expect(readR2Settings({})).toBeNull();
-    expect(readR2Settings({ R2_BUCKET: '', R2_PUBLIC_URL: ' ' })).toBeNull();
+  it('throws naming every variable when none is set', () => {
+    for (const env of [{}, { R2_BUCKET: '', R2_PUBLIC_URL: ' ' }]) {
+      for (const name of Object.keys(FULL)) expect(() => readR2Settings(env)).toThrow(name);
+    }
   });
 
   it('builds the endpoint and normalizes the public origin', () => {

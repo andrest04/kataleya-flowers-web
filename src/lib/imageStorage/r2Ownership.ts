@@ -5,7 +5,7 @@ import type { AllowedImageFolder } from './types';
 export function parseOwnedR2Url(url: string): R2ImageUrl | null {
   const image = parseR2ImageUrl(url);
   if (!image) return null;
-  return image.origin === getR2Config()?.publicOrigin ? image : null;
+  return image.origin === getR2Config().publicOrigin ? image : null;
 }
 
 export function isOwnedR2Url(url: string): boolean {

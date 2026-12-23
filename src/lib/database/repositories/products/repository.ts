@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-import { APPWRITE_COLLECTIONS } from '@/lib/appwrite/config';
+import { COLLECTIONS } from '@/lib/database/collections';
 import { chunkIds, type DocumentRecord, type DocumentStore, type TransactionHandle } from '@/lib/database/types';
 import { matchesSearchText } from '@/lib/searchText';
 
@@ -19,7 +19,7 @@ import type {
   SitemapProductRow,
 } from './types';
 
-const C = APPWRITE_COLLECTIONS;
+const C = COLLECTIONS;
 
 interface CategoryRecord extends DocumentRecord {
   slug: string;
@@ -554,7 +554,7 @@ export function createProductsRepository(store: DocumentStore): ProductsReposito
       );
     },
 
-    async reorderProductsAppwrite(orderedIds: string[]): Promise<void> {
+    async reorderProducts(orderedIds: string[]): Promise<void> {
       const documents = await Promise.all(
         orderedIds.map((id) => store.getById<ProductOrderRecord>(C.products, id)),
       );

@@ -1,0 +1,18 @@
+export const COLLECTIONS = {
+  products: 'products',
+  categories: 'categories',
+  productImages: 'product_images',
+  colors: 'colors',
+  flowerTypes: 'flower_types',
+  colorAssignments: 'color_assignments',
+  flowerTypeAssignments: 'flower_type_assignments',
+  complaints: 'complaints',
+  counters: 'counters',
+  rateLimits: 'rate_limits',
+  heroSlides: 'hero_slides',
+  promoBanners: 'promo_banners',
+  testimonials: 'testimonials',
+  discoverTiles: 'discover_tiles',
+  valueProps: 'value_props',
+  siteSettings: 'site_settings',
+} as const;

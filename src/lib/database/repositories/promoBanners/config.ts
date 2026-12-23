@@ -1,4 +1,4 @@
-import { APPWRITE_COLLECTIONS } from '@/lib/appwrite/config';
+import { COLLECTIONS } from '@/lib/database/collections';
 import type { OrderableCollectionConfig } from '@/lib/database/orderableCollection/types';
 import type { DocumentRecord } from '@/lib/database/types';
 
@@ -56,7 +56,7 @@ function toDocumentData(payload: PromoBannerWritePayload): Record<string, unknow
 }
 
 export const promoBannerConfig: OrderableCollectionConfig<PromoBanner, PromoBannerWritePayload> = {
-  collectionId: APPWRITE_COLLECTIONS.promoBanners,
+  collectionId: COLLECTIONS.promoBanners,
   assetUrlField: 'imageUrl',
   toRow,
   toDocumentData,

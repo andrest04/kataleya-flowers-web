@@ -1,6 +1,6 @@
 import { documentStore } from '@/lib/database';
 
-import { createProductsRepository, deleteKnownProductRelations } from './appwriteRepository';
+import { createProductsRepository, deleteKnownProductRelations } from './repository';
 import type { ProductsRepository } from './types';
 
 export const productsRepository: ProductsRepository = createProductsRepository(documentStore);

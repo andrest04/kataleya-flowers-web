@@ -1,5 +1,5 @@
-// Copia a Neon los datos de una copia hecha con backup-appwrite.mjs y los compara fila por fila.
-// Cambia las URLs de las fotos por las de R2 usando url-map.json. No toca Appwrite.
+// Copia a Neon los datos de la última copia de Appwrite (22-12-2026) y los compara fila por fila.
+// Cambia las URLs de las fotos por las de R2 usando url-map.json.
 //
 // Uso:
 //   node --env-file=.env scripts/import-to-neon.mjs <carpeta-de-la-copia>                     # prueba

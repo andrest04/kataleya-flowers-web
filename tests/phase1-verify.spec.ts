@@ -340,7 +340,7 @@ test.describe("Phase 1 — C) Security headers en /", () => {
     expect(pp).toContain("geolocation=()");
   });
 
-  test("CSP en Report-Only (no enforced) y permite nyc.cloud.appwrite.io en img-src", async ({
+  test("CSP en Report-Only (no enforced) y permite el dominio de fotos en img-src", async ({
     request,
   }) => {
     const response = await request.get("/");
@@ -353,7 +353,7 @@ test.describe("Phase 1 — C) Security headers en /", () => {
 
     const imgSrcMatch = (cspReportOnly ?? "").match(/img-src[^;]*/);
     expect(imgSrcMatch, "img-src debe estar definido en CSP").not.toBeNull();
-    expect(imgSrcMatch?.[0]).toContain("https://nyc.cloud.appwrite.io");
+    expect(imgSrcMatch?.[0]).toContain("https://img.kataleyaflowers.com");
   });
 
   test("NO existe X-Powered-By: Next.js (poweredByHeader: false)", async ({

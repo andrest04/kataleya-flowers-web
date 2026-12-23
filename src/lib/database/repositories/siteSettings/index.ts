@@ -1,5 +1,5 @@
 import { documentStore } from '../..';
-import { createSiteSettingsRepository } from './appwriteRepository';
+import { createSiteSettingsRepository } from './repository';
 import type { SiteSettingsRepository } from './types';
 
 export const siteSettingsRepository: SiteSettingsRepository = createSiteSettingsRepository(documentStore);

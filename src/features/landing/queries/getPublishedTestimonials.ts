@@ -27,8 +27,7 @@ export const FALLBACK_TESTIMONIALS: readonly TestimonialView[] = [
     name: 'Mariana R.',
     occasion: 'Cumpleaños',
     photoAlt: 'Clienta con bouquet colorido',
-    photoSrc:
-      'https://nyc.cloud.appwrite.io/v1/storage/buckets/product_images/files/6a5f0c70003d00a730a0/view?project=6a2addf8001b6e77ce0d',
+    photoSrc: 'https://img.kataleyaflowers.com/contenido/6a5f0c70003d00a730a0/1600.webp',
     quote: 'El arreglo llegó precioso y justo a tiempo para hacer el día todavía más especial.',
     stars: 5,
   },
@@ -37,8 +36,7 @@ export const FALLBACK_TESTIMONIALS: readonly TestimonialView[] = [
     name: 'Lucía M.',
     occasion: 'Aniversario',
     photoAlt: 'Clienta con dos bouquets y globo corazón',
-    photoSrc:
-      'https://nyc.cloud.appwrite.io/v1/storage/buckets/product_images/files/6a5f0c75000ceb507227/view?project=6a2addf8001b6e77ce0d',
+    photoSrc: 'https://img.kataleyaflowers.com/contenido/6a5f0c75000ceb507227/1600.webp',
     quote: 'Me ayudaron a elegir flores que se sintieran personales. La presentación fue hermosa.',
     stars: 5,
   },
@@ -47,8 +45,7 @@ export const FALLBACK_TESTIMONIALS: readonly TestimonialView[] = [
     name: 'Valeria C.',
     occasion: 'Sorpresa',
     photoAlt: 'Clienta con tulipanes morados',
-    photoSrc:
-      'https://nyc.cloud.appwrite.io/v1/storage/buckets/product_images/files/6a5f0c6f000787c85909/view?project=6a2addf8001b6e77ce0d',
+    photoSrc: 'https://img.kataleyaflowers.com/contenido/6a5f0c6f000787c85909/1600.webp',
     quote: 'Todo fue muy sencillo desde el pedido hasta la entrega. Volvería a elegirlas sin dudar.',
     stars: 5,
   },
@@ -57,8 +54,7 @@ export const FALLBACK_TESTIMONIALS: readonly TestimonialView[] = [
     name: 'Sofía P.',
     occasion: 'Agradecimiento',
     photoAlt: 'Clienta con rosas blancas y rosas',
-    photoSrc:
-      'https://nyc.cloud.appwrite.io/v1/storage/buckets/product_images/files/6a5f0c720016e99bc7bc/view?project=6a2addf8001b6e77ce0d',
+    photoSrc: 'https://img.kataleyaflowers.com/contenido/6a5f0c720016e99bc7bc/1600.webp',
     quote: 'Las flores tenían una combinación delicada y fresca. Fue un regalo que encantó.',
     stars: 5,
   },

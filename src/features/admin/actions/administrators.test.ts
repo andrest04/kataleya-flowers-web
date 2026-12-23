@@ -7,7 +7,6 @@ const mocks = vi.hoisted(() => ({
   hit: vi.fn(),
   revalidatePath: vi.fn(),
   directory: { list: vi.fn(), invite: vi.fn(), resendInvitation: vi.fn(), removeAccess: vi.fn() },
-  available: true,
 }));
 
 vi.mock('next/cache', () => ({ revalidatePath: mocks.revalidatePath }));
@@ -15,9 +14,7 @@ vi.mock('@/lib/rateLimit', () => ({ rateLimiter: { hit: mocks.hit } }));
 vi.mock('@/lib/auth', async () => ({
   AuthError: (await import('@/lib/auth/errors')).AuthError,
   auth: { requireAdmin: mocks.requireAdmin },
-  get administrators() {
-    return mocks.available ? mocks.directory : null;
-  },
+  administrators: mocks.directory,
 }));
 
 const { inviteAdministrator, removeAdministratorAccess, resendAdministratorInvitation } = await import(
@@ -29,7 +26,6 @@ const INVITATION = { name: ' Ana ', email: ' Ana@Example.com ' };
 
 beforeEach(() => {
   vi.resetAllMocks();
-  mocks.available = true;
   mocks.requireAdmin.mockResolvedValue({ id: 'admin-1', email: 'admin@example.com' });
   mocks.hit.mockResolvedValue({ allowed: true, count: 1 });
 });
@@ -78,15 +74,6 @@ describe('administrator actions', () => {
     expect(mocks.directory.removeAccess).toHaveBeenCalledWith({ actorId: 'admin-1', userId: 'user-1' });
     expect(await removeAdministratorAccess("x' OR 1=1")).toMatchObject({ success: false });
     expect(mocks.directory.removeAccess).toHaveBeenCalledOnce();
-  });
-
-  it('refuses everything while Appwrite is the provider', async () => {
-    mocks.available = false;
-    const unavailable = { success: false, code: 'INTERNAL' };
-    expect(await inviteAdministrator(INVITATION)).toMatchObject(unavailable);
-    expect(await resendAdministratorInvitation('user-1')).toMatchObject(unavailable);
-    expect(await removeAdministratorAccess('user-1')).toMatchObject(unavailable);
-    expect(await getAdministrators()).toBeNull();
   });
 });
 

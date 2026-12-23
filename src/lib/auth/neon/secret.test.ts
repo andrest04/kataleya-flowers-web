@@ -7,7 +7,7 @@ const SECRET = 's'.repeat(32);
 
 describe('readAuthSecret', () => {
   it('requires a long secret', () => {
-    expect(() => readAuthSecret({})).toThrow('requires BETTER_AUTH_SECRET');
+    expect(() => readAuthSecret({})).toThrow('BETTER_AUTH_SECRET is required');
     expect(() => readAuthSecret({ BETTER_AUTH_SECRET: 'short' })).toThrow('at least 32');
     expect(readAuthSecret({ BETTER_AUTH_SECRET: ` ${SECRET} ` })).toBe(SECRET);
   });

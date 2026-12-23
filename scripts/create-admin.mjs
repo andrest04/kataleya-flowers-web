@@ -19,7 +19,7 @@ import { z } from 'zod';
 import { createAdministratorDirectory } from '../src/lib/auth/neon/administratorDirectory.ts';
 import { createBetterAuth } from '../src/lib/auth/neon/betterAuth.ts';
 import { readAuthSecret } from '../src/lib/auth/neon/secret.ts';
-import { withVerifiedTls } from '../src/lib/database/dataProvider.ts';
+import { withVerifiedTls } from '../src/lib/database/neon/connection.ts';
 import { fail } from './lib/neon-client.mjs';
 
 const RESET_PATH = '/restablecer-contrasena';
