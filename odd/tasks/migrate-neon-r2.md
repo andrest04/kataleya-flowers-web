@@ -19,7 +19,8 @@
 - [x] T5 Neon and R2 adapters behind `DocumentStore`, `AuthProvider` and `ImageStorageProvider`. Images, data, login (`better-auth`, closed sign-up) and the Administrators screen done; selected only with `DATA_PROVIDER=neon`.
 - [x] T6 Rehearsal: owner tested locally on the `rehearsal` branch; the Vercel preview exposed a 411 on R2 uploads (Next.js streams Request bodies), fixed in adcb695.
 - [x] T7 Cutover on 2026-12-22 (merge 8e3d0fa). 47 pages and 187 photo URLs return 200 live, with no Appwrite photo left. The owner still has to confirm the live panel.
-- [ ] T8 Keep Appwrite until 2027-01-21, automate a weekly backup of Neon and R2, then evaluate Vercel Pro. Update `vitest` (dev-only advisories).
+- [x] T9 Remove Appwrite from the code at the owner's request (2026-12-22). Neon and R2 are the only backends; `DATA_PROVIDER` is no longer read. The fallback testimonials also pointed at Appwrite photos and now use R2.
+- [ ] T8 Automate a weekly backup of Neon and R2, then evaluate Vercel Pro. Update `vitest` (dev-only advisories).
 
 ## Acceptance
 
@@ -45,7 +46,7 @@ T5 login evidence: 14 integration tests on `rehearsal` (closed sign-up, single-u
 
 - Foreign keys are enabled: the backup has no orphans and every write creates parents first. Product relations and color or flower assignments cascade; a category in use cannot be deleted.
 - A hidden `sequence` column keeps the Appwrite insertion order, which breaks ties when products share `display_order`.
-- Neon is used only with `DATA_PROVIDER=neon`; setting `DATABASE_URL` alone changes nothing.
+- `DATA_PROVIDER` chose the backend until T9; it is now ignored.
 
 ## Open questions
 
@@ -53,4 +54,4 @@ T5 login evidence: 14 integration tests on `rehearsal` (closed sign-up, single-u
 
 ## Next step
 
-The owner creates the live password, checks the panel and invites the other administrator. Then T8. Rollback: remove `DATA_PROVIDER` in Vercel and redeploy; edits already made in Neon must be copied by hand.
+The owner creates the live password, checks the panel and invites the other administrator. Then T8. Rollback to Appwrite is no longer available after T9. Until automated backups exist, recovery uses the local copy of 2026-12-22 with `scripts/photos-to-r2.mjs` and `scripts/import-to-neon.mjs`, which loses later edits.

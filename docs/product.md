@@ -38,8 +38,8 @@ Combina dos cosas que una florería nueva o de plantilla no puede copiar con hon
 
 ## Evidence on Hand
 
-- Fotos reales de clientas con sus ramos, servidas como testimonios publicados desde Appwrite Storage (`src/features/landing/queries/getPublishedTestimonials.ts`).
-- Fotos de producto del catálogo, también en Appwrite Storage y gestionadas desde el admin.
+- Fotos reales de clientas con sus ramos, servidas como testimonios publicados desde Cloudflare R2 (`src/features/landing/queries/getPublishedTestimonials.ts`).
+- Fotos de producto del catálogo, también en Cloudflare R2 y gestionadas desde el admin.
 - Trayectoria de 32 años y tienda física en Barranco.
 - No existen y no se deben inventar: reseñas con estrellas, cifras de clientes o pedidos, premios, prensa ni testimonios escritos que no estén en el admin.
 
