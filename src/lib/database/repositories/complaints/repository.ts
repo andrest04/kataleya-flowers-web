@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
-import { APPWRITE_COLLECTIONS } from '@/lib/appwrite/ids';
-import type { CreateOptions, DocumentRecord, DocumentStore } from '@/lib/database/types';
+import { COLLECTIONS } from '@/lib/database/collections';
+import type { DocumentRecord, DocumentStore } from '@/lib/database/types';
 
 import type {
   Complaint,
@@ -11,10 +11,9 @@ import type {
   ComplaintStatusUpdate,
 } from './types';
 
-const COLLECTION_ID = APPWRITE_COLLECTIONS.complaints;
-const COUNTERS_COLLECTION_ID = APPWRITE_COLLECTIONS.counters;
+const COLLECTION_ID = COLLECTIONS.complaints;
+const COUNTERS_COLLECTION_ID = COLLECTIONS.counters;
 const COUNTER_ATTRIBUTE = 'value';
-const PRIVATE_DOCUMENT: CreateOptions = { permissions: [] };
 
 interface ComplaintDocument extends DocumentRecord {
   correlativo: number;
@@ -118,7 +117,6 @@ export function createComplaintsRepository(store: DocumentStore): ComplaintsRepo
         COLLECTION_ID,
         id,
         toDocumentData(input),
-        PRIVATE_DOCUMENT,
       );
       return {
         id: doc.id,

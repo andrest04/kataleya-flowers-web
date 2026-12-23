@@ -156,6 +156,6 @@ export interface ProductsRepository {
   deleteProductWithRelations(id: string): Promise<void>;
   setProductActive(id: string, isActive: boolean): Promise<void>;
   bulkSetProductActive(ids: string[], isActive: boolean): Promise<void>;
-  reorderProductsAppwrite(orderedIds: string[]): Promise<void>;
+  reorderProducts(orderedIds: string[]): Promise<void>;
   bulkDeleteProductsWithRelations(ids: string[]): Promise<DeletedProductMetadata[]>;
 }

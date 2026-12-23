@@ -7,8 +7,7 @@ export interface AdministratorsOverview {
   administrators: Administrator[];
 }
 
-export async function getAdministrators(): Promise<AdministratorsOverview | null> {
+export async function getAdministrators(): Promise<AdministratorsOverview> {
   const { user } = await requireAdmin();
-  if (!administrators) return null;
   return { currentUserId: user.id, administrators: await administrators.list() };
 }

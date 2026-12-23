@@ -1,11 +1,11 @@
 import { createHash } from 'node:crypto';
 
-import { APPWRITE_COLLECTIONS } from '@/lib/appwrite/ids';
+import { COLLECTIONS } from '@/lib/database/collections';
 import type { DocumentStore } from '@/lib/database/types';
 
 import type { RateLimitDecision, RateLimiter, RateLimitPolicy } from './types';
 
-const COLLECTION_ID = APPWRITE_COLLECTIONS.rateLimits;
+const COLLECTION_ID = COLLECTIONS.rateLimits;
 const COUNT_ATTRIBUTE = 'count';
 const EXPIRES_AT_FIELD = 'expires_at';
 const EXPIRED_SWEEP_LIMIT = 100;

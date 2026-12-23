@@ -11,7 +11,7 @@ describe('isLocalAssetSrc', () => {
   });
 
   it.each([
-    ['https://nyc.cloud.appwrite.io/v1/storage/buckets/product_images/files/file-1/view?project=proj-test'],
+    ['https://img.example.com/productos/a/1600.webp'],
     ['//cdn.example.com/a.png'],
     ['/api/images/source?url=x'],
     ['/a.png#frag'],

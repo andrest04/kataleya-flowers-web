@@ -220,18 +220,8 @@ describe('fakeDocumentStore', () => {
     });
   });
 
-  describe('permissions', () => {
-    it('records the permissions passed to create', async () => {
-      await store.create('complaints', 'c1', { name: 'A' }, { permissions: [] });
-      await store.create('widgets', 'w1', { name: 'B' });
-
-      expect(store.permissionsOf('complaints', 'c1')).toEqual([]);
-      expect(store.permissionsOf('widgets', 'w1')).toBeUndefined();
-    });
-  });
-
   describe('increment', () => {
-    it('creates the document from createData with private permissions on first use', async () => {
+    it('creates the document from createData on first use', async () => {
       const value = await store.increment('rate_limits', 'win', 'count', 1, {
         expires_at: '2026-01-01T00:15:00.000Z',
       });
@@ -241,7 +231,6 @@ describe('fakeDocumentStore', () => {
         count: 1,
         expires_at: '2026-01-01T00:15:00.000Z',
       });
-      expect(store.permissionsOf('rate_limits', 'win')).toEqual([]);
     });
 
     it('increments an existing document by the given amount', async () => {

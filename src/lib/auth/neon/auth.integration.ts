@@ -4,7 +4,7 @@ import { getMigrations } from 'better-auth/db/migration';
 import type { Pool } from 'pg';
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
-import { withVerifiedTls } from '@/lib/database/dataProvider';
+import { withVerifiedTls } from '@/lib/database/neon/connection';
 import { createNeonPool } from '@/lib/database/neon/pool';
 
 import type { AdministratorDirectory } from '../administrators';

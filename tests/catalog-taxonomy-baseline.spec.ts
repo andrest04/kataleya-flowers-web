@@ -129,7 +129,7 @@ test.describe("Taxonomy baseline — Group 1: catalog grid", () => {
     expect(hasResults).toBe(true);
   });
 
-  test("category page shows product cards with Appwrite Storage images", async ({
+  test("category page shows product cards with stored images", async ({
     page,
   }) => {
     await page.goto("/catalogo");
@@ -171,7 +171,7 @@ test.describe("Taxonomy baseline — Group 1: catalog grid", () => {
 });
 
 test.describe("Taxonomy baseline — Group 2: product detail", () => {
-  test("product detail: h1, Appwrite Storage primary image, price", async ({
+  test("product detail: h1, stored primary image, price", async ({
     page,
   }) => {
     await navigateToFirstProduct(page);
@@ -188,7 +188,7 @@ test.describe("Taxonomy baseline — Group 2: product detail", () => {
     const src = await mainImg.getAttribute("src");
     expect(src).toBeTruthy();
     const decodedSrc = decodeURIComponent(src ?? "");
-    expect(decodedSrc).toMatch(/storage\/buckets\//i);
+    expect(decodedSrc).toMatch(/img\.kataleyaflowers\.com\//i);
   });
 
   test("product detail: gallery thumbnails render when product has multiple images", async ({

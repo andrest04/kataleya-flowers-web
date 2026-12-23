@@ -1,17 +1,9 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@/lib/appwrite/config', async (importOriginal) => ({
-  ...(await importOriginal<typeof import('@/lib/appwrite/config')>()),
-  getAppwriteConfig: () => ({
-    endpoint: 'https://nyc.cloud.appwrite.io/v1',
-    projectId: 'proj-test',
-  }),
-}));
-
 const { canonicalImageUrl, isOwnedImageUrl } = await import('./ownedImageUrl');
 const { isOwnedR2UrlInFolder } = await import('./r2Ownership');
 
-const APPWRITE = 'https://nyc.cloud.appwrite.io/v1/storage/buckets/product_images/files/file-1/view?project=proj-test';
+const RETIRED = 'https://nyc.cloud.appwrite.io/v1/storage/buckets/product_images/files/file-1/view?project=proj-test';
 const R2 = 'https://img.example.com/productos/file-1/1600.webp';
 
 beforeEach(() => {
@@ -27,9 +19,9 @@ afterEach(() => {
 });
 
 describe('canonicalImageUrl', () => {
-  it.each([APPWRITE, R2])('accepts %s', (url) => {
-    expect(canonicalImageUrl(url)).toBe(url);
-    expect(isOwnedImageUrl(url)).toBe(true);
+  it('accepts a stored R2 URL', () => {
+    expect(canonicalImageUrl(R2)).toBe(R2);
+    expect(isOwnedImageUrl(R2)).toBe(true);
   });
 
   it.each([
@@ -57,15 +49,20 @@ describe('canonicalImageUrl', () => {
     ['a leading space', ` ${R2}`],
     ['a missing id', 'https://img.example.com/productos/1600.webp'],
     ['a relative path', '/productos/file-1/1600.webp'],
+    ['a URL of the retired storage', RETIRED],
+    ['the cloud metadata address', 'http://169.254.169.254/latest/meta-data'],
   ])('rejects %s', (_label, url) => {
     expect(canonicalImageUrl(url)).toBeNull();
     expect(isOwnedImageUrl(url)).toBe(false);
   });
 
-  it('rejects R2 URLs and keeps Appwrite ones while R2 is not configured', () => {
+  it('fails loudly while R2 is not configured, and still rejects foreign URLs', () => {
     vi.unstubAllEnvs();
-    expect(isOwnedImageUrl(R2)).toBe(false);
-    expect(isOwnedImageUrl(APPWRITE)).toBe(true);
+    for (const name of ['R2_ACCOUNT_ID', 'R2_ACCESS_KEY_ID', 'R2_SECRET_ACCESS_KEY', 'R2_BUCKET', 'R2_PUBLIC_URL']) {
+      vi.stubEnv(name, '');
+    }
+    expect(() => isOwnedImageUrl(R2)).toThrow('R2_ACCOUNT_ID');
+    expect(isOwnedImageUrl(RETIRED)).toBe(false);
   });
 });
 

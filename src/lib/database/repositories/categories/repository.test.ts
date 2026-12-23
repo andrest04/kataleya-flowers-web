@@ -1,12 +1,12 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
-import { APPWRITE_COLLECTIONS } from '@/lib/appwrite/config';
+import { COLLECTIONS } from '@/lib/database/collections';
 
 import { createFakeDocumentStore } from '../../testUtils/fakeDocumentStore';
-import { createCategoryRepository } from './appwriteRepository';
+import { createCategoryRepository } from './repository';
 import type { CategoryWritePayload } from './types';
 
-const C = APPWRITE_COLLECTIONS;
+const C = COLLECTIONS;
 
 function seedCategory(
   store: ReturnType<typeof createFakeDocumentStore>,

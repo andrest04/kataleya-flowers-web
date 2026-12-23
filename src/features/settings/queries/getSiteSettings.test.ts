@@ -79,7 +79,7 @@ describe('getSiteSettings', () => {
   });
 
   it('serves the defaults when the repository throws, and logs the error', async () => {
-    const failure = new Error('appwrite down');
+    const failure = new Error('database down');
     mocks.siteSettingsRepository.get.mockRejectedValue(failure);
 
     await expect(getSiteSettings()).resolves.toEqual(defaultSiteSettings());
@@ -88,7 +88,7 @@ describe('getSiteSettings', () => {
 
   it('never caches the defaults served after a repository error', async () => {
     mocks.siteSettingsRepository.get
-      .mockRejectedValueOnce(new Error('appwrite down'))
+      .mockRejectedValueOnce(new Error('database down'))
       .mockResolvedValueOnce(settingsRow({ name: 'Kataleya Recovered' }));
 
     await expect(getSiteSettings()).resolves.toEqual(defaultSiteSettings());

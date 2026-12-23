@@ -32,12 +32,6 @@ const ERROR_MESSAGES: Record<Exclude<AdministratorErrorCode, 'FORBIDDEN'>, strin
   OWN_ACCESS: 'No puedes quitarte el acceso. Pídeselo a otro administrador.',
 };
 
-const UNAVAILABLE: AdminActionFailure = {
-  success: false,
-  code: 'INTERNAL',
-  error: 'La gestión de administradores no está disponible todavía.',
-};
-
 const RATE_LIMITED: AdminActionFailure = {
   success: false,
   code: 'VALIDATION',
@@ -69,7 +63,6 @@ async function withDirectory<T>(
 ): Promise<AdminActionResult<T>> {
   try {
     const { user } = await requireAdmin();
-    if (!administrators) return UNAVAILABLE;
     return await work(administrators, user.id);
   } catch (error) {
     return administratorFailure(error);

@@ -3,18 +3,11 @@ import { randomUUID } from 'node:crypto';
 import { createR2Client, type R2Client } from './r2Client';
 import { getR2Config } from './r2Config';
 import { isOwnedR2Url, isOwnedR2UrlInFolder, parseOwnedR2Url } from './r2Ownership';
-import type { R2Settings } from './r2Settings';
 import { buildR2ImageUrl, R2_IMAGE_WIDTHS, R2_OG_IMAGE, r2ImageKey, r2VariantName } from './r2Url';
 import { createR2Variants, R2_CACHE_CONTROL } from './r2Variants';
 import type { AllowedImageFolder, ImageStorageProvider } from './types';
 
 const STORED_NAMES = [...R2_IMAGE_WIDTHS.map(r2VariantName), R2_OG_IMAGE.name];
-
-function requireR2Config(): R2Settings {
-  const config = getR2Config();
-  if (!config) throw new Error('R2 is not configured.');
-  return config;
-}
 
 async function removeImage(client: R2Client, folder: AllowedImageFolder, id: string): Promise<boolean> {
   const results = await Promise.allSettled(
@@ -27,7 +20,7 @@ async function removeImage(client: R2Client, folder: AllowedImageFolder, id: str
 
 class R2ImageStorageProvider implements ImageStorageProvider {
   async upload({ buffer, folder }: Parameters<ImageStorageProvider['upload']>[0]): Promise<string> {
-    const config = requireR2Config();
+    const config = getR2Config();
     const client = createR2Client(config);
     const variants = await createR2Variants(buffer);
     const id = randomUUID();
@@ -52,7 +45,7 @@ class R2ImageStorageProvider implements ImageStorageProvider {
       console.error('[imageStorage] delete rechazado: la URL no pertenece al storage propio');
       return false;
     }
-    return removeImage(createR2Client(requireR2Config()), owned.folder, owned.id);
+    return removeImage(createR2Client(getR2Config()), owned.folder, owned.id);
   }
 
   async deleteMany(urls: string[]): Promise<boolean> {

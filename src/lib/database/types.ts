@@ -23,10 +23,6 @@ export interface BulkDeleteOperation {
   id: string;
 }
 
-export interface CreateOptions {
-  permissions?: string[];
-}
-
 export interface TransactionHandle {
   create<T extends DocumentRecord>(
     collectionId: string,
@@ -51,7 +47,6 @@ export interface DocumentStore {
     collectionId: string,
     id: string,
     data: Record<string, unknown>,
-    options?: CreateOptions,
   ): Promise<T>;
   update<T extends DocumentRecord>(
     collectionId: string,

@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { createFakeDocumentStore, type FakeDocumentStore } from '@/lib/database/testUtils/fakeDocumentStore';
 
-import { createComplaintsRepository } from './appwriteRepository';
+import { createComplaintsRepository } from './repository';
 import type { ComplaintInsert, ComplaintsRepository } from './types';
 
 const COLLECTION_ID = 'complaints';
@@ -148,12 +148,6 @@ describe('complaintsRepository (fake store)', () => {
       });
     });
 
-    it('stores the complaint with private document permissions', async () => {
-      const created = await repository.insert(baseInsert());
-
-      expect(store.permissionsOf(COLLECTION_ID, created.id)).toEqual([]);
-    });
-
     it('preserves a null guardianName for adult consumers', async () => {
       const created = await repository.insert(baseInsert({ isMinor: false, guardianName: null }));
 
@@ -262,12 +256,6 @@ describe('complaintsRepository.allocateCorrelativo', () => {
     });
 
     await expect(repository.allocateCorrelativo(2026)).resolves.toBe(42);
-  });
-
-  it('creates the counter document with private permissions', async () => {
-    await repository.allocateCorrelativo(2026);
-
-    expect(store.permissionsOf('counters', 'complaints-2026')).toEqual([]);
   });
 
   it('increments the counters collection through the document store port', async () => {

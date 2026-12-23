@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from 'vitest';
 
 import { createFakeDocumentStore, type FakeDocumentStore } from '../../testUtils/fakeDocumentStore';
-import { createSiteSettingsRepository } from './appwriteRepository';
+import { createSiteSettingsRepository } from './repository';
 import type { SiteSettingsRecord, SiteSettingsRepository, SiteSettingsWritePayload } from './types';
 
 function writePayload(overrides: Partial<SiteSettingsWritePayload> = {}): SiteSettingsWritePayload {
@@ -78,7 +78,7 @@ describe('createSiteSettingsRepository', () => {
       expect(all[0]).toMatchObject({ id: 'default', name: 'Second' });
     });
 
-    it('translates every camelCase field to its Appwrite snake_case attribute', async () => {
+    it('translates every camelCase field to its snake_case column', async () => {
       await repository.upsert(writePayload());
 
       const document = await store.getById<SiteSettingsRecord>('site_settings', 'default');

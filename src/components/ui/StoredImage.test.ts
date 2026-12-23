@@ -4,17 +4,16 @@ import { describe, expect, it } from 'vitest';
 
 import StoredImage from './StoredImage';
 
-const STORED = 'https://nyc.cloud.appwrite.io/v1/storage/buckets/product_images/files/file-1/view?project=proj-test';
+const REMOTE = 'https://photos.example.com/a.jpg';
 
 function render(src: string): string {
   return renderToStaticMarkup(createElement(StoredImage, { src, alt: 'Ramo', width: 640, height: 480 }));
 }
 
 describe('StoredImage', () => {
-  it('serves stored images from their original URL', () => {
-    const html = render(STORED);
-    expect(html).toContain(`src="${STORED}"`);
-    expect(html).not.toContain('/preview');
+  it('serves other remote images from their original URL', () => {
+    const html = render(REMOTE);
+    expect(html).toContain(`src="${REMOTE}"`);
     expect(html).not.toContain('/_next/image');
   });
 

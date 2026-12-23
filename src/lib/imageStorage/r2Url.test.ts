@@ -13,8 +13,8 @@ describe('parseR2ImageUrl', () => {
     });
   });
 
-  it('does not match Appwrite or local URLs', () => {
-    expect(parseR2ImageUrl('https://nyc.cloud.appwrite.io/v1/storage/buckets/product_images/files/a/view?project=p')).toBeNull();
+  it('does not match other or local URLs', () => {
+    expect(parseR2ImageUrl('https://photos.example.com/a.jpg')).toBeNull();
     expect(parseR2ImageUrl('/images/hero/rosas.jpg')).toBeNull();
   });
 });
@@ -47,7 +47,7 @@ describe('openGraphImage', () => {
   });
 
   it('keeps the original URL for other photos', () => {
-    const url = 'https://nyc.cloud.appwrite.io/v1/storage/buckets/product_images/files/a/view?project=p';
+    const url = 'https://photos.example.com/a.jpg';
     expect(openGraphImage(url)).toEqual({ url });
   });
 });

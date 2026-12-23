@@ -87,7 +87,7 @@ describe('documentStoreRateLimiter', () => {
     });
   });
 
-  it('stores one private window document that expires at the end of the window', async () => {
+  it('stores one window document that expires at the end of the window', async () => {
     const limiter = createDocumentStoreRateLimiter(store, clock);
 
     await limiter.hit('complaint-ip', '203.0.113.7', POLICY);
@@ -97,7 +97,6 @@ describe('documentStoreRateLimiter', () => {
     expect(docs).toHaveLength(1);
     expect(docs[0].id).toMatch(/^[0-9a-f]{36}$/);
     expect(docs[0]).toMatchObject({ count: 2, expires_at: new Date(T0 + FIFTEEN_MINUTES_MS).toISOString() });
-    expect(store.permissionsOf(RATE_LIMITS, docs[0].id)).toEqual([]);
   });
 
   it('does not store the raw key in the document id', async () => {

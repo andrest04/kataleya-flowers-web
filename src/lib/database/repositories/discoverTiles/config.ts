@@ -1,4 +1,4 @@
-import { APPWRITE_COLLECTIONS } from '@/lib/appwrite/config';
+import { COLLECTIONS } from '@/lib/database/collections';
 import type { OrderableCollectionConfig } from '@/lib/database/orderableCollection/types';
 import type { DocumentRecord } from '@/lib/database/types';
 
@@ -50,7 +50,7 @@ function toDocumentData(payload: DiscoverTileWritePayload): Record<string, unkno
 }
 
 export const discoverTileConfig: OrderableCollectionConfig<DiscoverTile, DiscoverTileWritePayload> = {
-  collectionId: APPWRITE_COLLECTIONS.discoverTiles,
+  collectionId: COLLECTIONS.discoverTiles,
   assetUrlField: 'imageUrl',
   toRow,
   toDocumentData,

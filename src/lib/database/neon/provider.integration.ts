@@ -3,9 +3,9 @@ import { randomUUID } from 'node:crypto';
 import type { Pool } from 'pg';
 import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
-import { withVerifiedTls } from '../dataProvider';
 import { ConflictError } from '../errors';
 import type { DocumentRecord, DocumentStore } from '../types';
+import { withVerifiedTls } from './connection';
 import { createNeonPool } from './pool';
 import { createNeonDocumentStore } from './provider';
 import { NEON_TABLE_NAMES, NEON_TABLES } from './schema';
@@ -86,7 +86,7 @@ describe('documents', () => {
     await expect(store.update('categories', id, { name: 'x' })).rejects.toThrow(/not found/);
   });
 
-  it('returns numbers, arrays and null like Appwrite', async () => {
+  it('returns numbers, arrays and null with their JavaScript types', async () => {
     const categoryId = newId();
     const id = newId();
     await store.create('categories', categoryId, category('types'));
