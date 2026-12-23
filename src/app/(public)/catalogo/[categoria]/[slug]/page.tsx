@@ -21,7 +21,6 @@ import { toCatalogCardProduct } from "@/features/catalog/utils/toCatalogCardProd
 import { heroPositioningKicker } from "@/features/landing/rules/heroPositioning";
 import { getSiteSettings } from "@/features/settings/queries/getSiteSettings";
 import { BUSINESS } from "@/lib/constants";
-import { ogImageUrl } from "@/lib/imageLoader";
 import { truncateOnWord } from "@/lib/seoText";
 import { floralArrangementsSeoDescription } from "@/lib/siteSettings";
 import { buildProductJsonLd, productImageUrls } from "@/lib/structuredData";
@@ -29,8 +28,6 @@ import { buildProductJsonLd, productImageUrls } from "@/lib/structuredData";
 export const revalidate = 3600;
 
 const PRODUCT_SLUG_PATTERN = /^[a-z0-9-]{1,120}$/;
-const OG_IMAGE_WIDTH = 1200;
-const OG_IMAGE_HEIGHT = 630;
 const OG_IMAGE_LIMIT = 3;
 
 interface ProductoPageProps {
@@ -98,9 +95,7 @@ export async function generateMetadata({
     const ogImages = productImageUrls(product)
       .slice(0, OG_IMAGE_LIMIT)
       .map((url) => ({
-        url: ogImageUrl(url, OG_IMAGE_WIDTH, OG_IMAGE_HEIGHT),
-        width: OG_IMAGE_WIDTH,
-        height: OG_IMAGE_HEIGHT,
+        url,
         alt: product.name,
       }));
     const titleBase = `${product.name} | Flores en ${BUSINESS.postalAddress.locality}`;
