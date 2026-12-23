@@ -13,7 +13,16 @@ const mocks = vi.hoisted(() => ({
 
 vi.mock('@/lib/auth', async () => {
   const errors = await import('@/lib/auth/errors');
-  return { AuthError: errors.AuthError, auth: { requireAdmin: mocks.requireAdmin } };
+  return {
+    AuthError: errors.AuthError,
+    auth: { requireAdmin: mocks.requireAdmin },
+    administrators: new Proxy({}, {
+      get(_target, name) {
+        mocks.forbiddenCalls.push(`administrators.${String(name)}`);
+        throw new Error('administrators must not be reached without an admin');
+      },
+    }),
+  };
 });
 
 vi.mock('next/cache', async (importOriginal) => {

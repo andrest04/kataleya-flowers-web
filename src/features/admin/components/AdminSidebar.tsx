@@ -1,8 +1,9 @@
 'use client';
 
-import { ClipboardList, Flower2, House, LayoutDashboard, Settings, Tags } from 'lucide-react';
+import { ClipboardList, Flower2, House, LayoutDashboard, Settings, Tags, Users } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useEffect, useRef } from 'react';
 
 import LogoutButton from '@/features/admin/components/LogoutButton';
 
@@ -15,8 +16,17 @@ const NAV_LINKS = [
   { href: '/admin/reclamos', label: 'Reclamos', icon: ClipboardList },
 ];
 
-export default function AdminSidebar() {
+const ADMINISTRATORS_LINK = { href: '/admin/administradores', label: 'Administradores', icon: Users };
+
+export default function AdminSidebar({ showAdministrators }: { showAdministrators: boolean }) {
   const pathname = usePathname();
+  const navRef = useRef<HTMLElement>(null);
+
+  useEffect(() => {
+    navRef.current?.querySelector('[aria-current="page"]')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+  }, [pathname]);
+
+  const links = showAdministrators ? [...NAV_LINKS, ADMINISTRATORS_LINK] : NAV_LINKS;
 
   return (
     <aside className="fixed inset-x-0 bottom-0 z-50 flex min-h-0 items-stretch border-t border-(--color-border) bg-(--color-white) px-2 py-2 pb-[max(0.5rem,env(safe-area-inset-bottom))] md:sticky md:top-0 md:h-dvh md:w-60 md:shrink-0 md:flex-col md:border-t-0 md:border-r md:px-4 md:py-6">
@@ -29,10 +39,11 @@ export default function AdminSidebar() {
 
       <div className="relative min-w-0 flex-1 md:flex-none">
         <nav
+          ref={navRef}
           aria-label="Navegación de administración"
           className="flex h-full items-stretch gap-1 overflow-x-auto md:block md:h-auto md:space-y-1 md:overflow-visible"
         >
-          {NAV_LINKS.map(({ href, label, icon: Icon }) => {
+          {links.map(({ href, label, icon: Icon }) => {
             const isActive =
               href === '/admin' ? pathname === href : pathname === href || pathname.startsWith(`${href}/`);
 
@@ -41,7 +52,7 @@ export default function AdminSidebar() {
                 key={href}
                 href={href}
                 aria-current={isActive ? 'page' : undefined}
-                className={`flex min-w-16 flex-1 flex-col items-center gap-1 rounded-lg px-2 py-2 text-xs transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary) md:min-w-0 md:flex-row md:px-3 md:py-2.5 md:text-sm ${
+                className={`flex min-w-max flex-1 flex-col items-center gap-1 rounded-lg px-2 py-2 text-xs transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary) md:min-w-0 md:flex-row md:px-3 md:py-2.5 md:text-sm ${
                   isActive
                     ? 'bg-(--color-surface) font-semibold text-(--color-primary)'
                     : 'text-(--color-muted) hover:bg-(--color-surface) hover:text-(--color-dark)'

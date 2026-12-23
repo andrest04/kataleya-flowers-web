@@ -14,7 +14,7 @@ Landing + admin para **Kataleya Flowers**, florería real en Lima, Perú. Negoci
 
 ## Stack
 
-Next.js 16 (App Router, RSC por defecto) · React 19 · TS 5 strict · Tailwind v4 (CSS-only, sin `tailwind.config.*`) · Framer Motion 12 · @dnd-kit · lucide-react · Radix primitives · zod · Appwrite (Auth + DB + Storage, único backend) · Resend (emails transaccionales) · BotID (login) · Vitest · Playwright · next/font/google (Crimson Text + Mulish).
+Next.js 16 (App Router, RSC por defecto) · React 19 · TS 5 strict · Tailwind v4 (CSS-only, sin `tailwind.config.*`) · Framer Motion 12 · @dnd-kit · lucide-react · Radix primitives · zod · Appwrite (Auth + DB + Storage) · Cloudflare R2 (fotos, en transición desde Appwrite) con sharp + aws4fetch · better-auth (login con Neon) · Resend (emails transaccionales) · BotID (login) · Vitest · Playwright · next/font/google (Crimson Text + Mulish).
 
 ## Comandos
 
@@ -25,6 +25,9 @@ npm run build        # prebuild (scripts/check-no-tailwind-config.mjs) + next bu
 npm run lint:strict  # eslint . --max-warnings 0
 npx tsc --noEmit     # type-check
 npx vitest run       # unit tests (src/**/*.test.ts) — equivale a npm test
+npx vitest run --config vitest.integration.config.ts  # DocumentStore contra Postgres real; exige NEON_TEST_DATABASE_URL de una rama de Neon, nunca la principal
+node --env-file=.env scripts/create-admin.mjs --email=… --name=… --apply  # primer administrador en Neon (invita por correo)
+node --env-file=.env scripts/migrate-neon.mjs --apply  # aplica database/migrations (DATABASE_URL_UNPOOLED, conexión directa)
 npm run test:e2e     # playwright test (local, usa el webServer de playwright.config.ts)
 npx playwright test phase1-verify  # regression baseline (DEBE estar verde siempre)
 npm run doctor       # npx react-doctor@0.9.23 (versión exacta fijada) — lint/a11y/bundle/arquitectura
@@ -55,7 +58,7 @@ Invocar la skill **antes** de trabajar en el área — no improvisar a mano.
 
 | MCP | Cuándo |
 |---|---|
-| `appwrite` | Único backend real (DB, Auth, Storage, Teams). Correr `appwrite_get_context` antes de cualquier operación server-side/repos — no adivinar el estado del proyecto. |
+| `appwrite` | Backend de DB, Auth, Storage y Teams (las fotos nuevas van a R2 cuando está configurado). Correr `appwrite_get_context` antes de cualquier operación server-side/repos — no adivinar el estado del proyecto. |
 | `codegraph` (`codegraph_explore`) | Antes de leer archivos a mano para entender arquitectura, call flow o impacto. **No** usar Read/Glob/Grep como primer paso en preguntas estructurales. |
 | `context7` (`resolve-library-id` → `query-docs`) | Cualquier duda de comportamiento de una librería, framework, SDK o CLI (Playwright, Next, `node-appwrite`, @dnd-kit, zod…). Consultar la doc **antes** de formular una hipótesis, no después de que fallen dos — vale incluso cuando creés saber la respuesta. Preferirlo a WebSearch para documentación; WebSearch queda para lo que no es doc de librería (investigación de negocio, UX, referencias visuales). |
 
@@ -90,7 +93,7 @@ No las silencies: corrige la causa raíz o pide una excepción.
 | **No `@import url(...)` Google Fonts** en CSS | Render-blocking — usar `next/font/google`. |
 | **No duplicar `NAV_LINKS`** | Re-exportar de `src/lib/navigation.ts`. |
 | **Requieren aprobación explícita** | Tocar la paleta · agregar dependencias · modificar `app/layout.tsx` (afecta toda la app). |
-| **`server-only` en módulos con secretos** | Todo módulo que lee secretos (API key de Appwrite, Resend) importa `'server-only'` en la primera línea: `src/lib/appwrite/{config,admin,session,account}.ts`, `src/lib/email/resendProvider.ts`. El paquete lo trae `next` (sin dependencia propia); `vitest.config.ts` lo aliasa a `next/dist/compiled/server-only/empty.js` para los unit tests. Si un client component termina importándolo, el build falla — corregir el import, no quitar la guarda. |
+| **`server-only` en módulos con secretos** | Todo módulo que lee secretos (API key de Appwrite, claves de R2, conexión de Neon, Resend) importa `'server-only'` en la primera línea: `src/lib/appwrite/{config,admin,session,account}.ts`, `src/lib/imageStorage/{r2Config,r2Client}.ts`, `src/lib/database/{index,neon/pool,neon/sharedPool,neon/provider}.ts`, `src/lib/auth/neon/index.ts`, `src/lib/email/resendProvider.ts`. El paquete lo trae `next` (sin dependencia propia); `vitest.config.ts` lo aliasa a `next/dist/compiled/server-only/empty.js` para los unit tests. Si un client component termina importándolo, el build falla — corregir el import, no quitar la guarda. |
 | **IDs de Appwrite en cliente** | Código cliente (y cualquier módulo que solo necesite IDs) importa `APPWRITE_DATABASE_ID` / `APPWRITE_COLLECTIONS` / `APPWRITE_BUCKETS` **solo** de `src/lib/appwrite/ids.ts`, que no tiene secretos ni `server-only`. Nunca de `src/lib/appwrite/config.ts`. |
 | **`lib/` no importa `features/`** | La dependencia va siempre `features → lib`. Reglas de un dominio viven en su feature (p. ej. `features/landing/rules/`), primitivas genéricas en `lib/`. |
 
@@ -136,19 +139,20 @@ src/
     ├── constants.ts · navigation.ts
     ├── appwrite/             # config · admin · session · account (server-only) + ids.ts (IDs client-safe)
     ├── auth/                 # AuthService: appwriteProvider (login, isAdmin), cookieSessionStore, admin.ts (requireAdmin)
-    ├── database/             # puerto DocumentStore (types.ts) + appwriteProvider + repositories/*
+    ├── database/             # puerto DocumentStore (types.ts) + appwriteProvider · neon/ + repositories/*; dataProvider.ts elige
     ├── rateLimit/            # RateLimiter sobre DocumentStore (colección rate_limits)
     ├── validation/           # primitivas zod genéricas (primitives.ts)
-    └── imageStorage/ · email/
+    ├── imageStorage/         # puerto ImageStorageProvider: R2 si están todas las variables R2_*, si no Appwrite; acepta URLs de ambos (ownedImageUrl.ts)
+    └── email/
 ```
 
 **Rutas:** landing usa anchors `#hero #catalogo #nosotros #contacto`. Catálogo `/catalogo/[categoria]/[slug]`. Rutas dinámicas exportan `generateStaticParams`.
 
-**Datos:** Appwrite es la fuente (landing pública + admin CRUD), vía `src/lib/database/repositories/*`, que hablan solo con el puerto `DocumentStore` (`src/lib/database/types.ts`): `listAll` · `findOne` · `getById` · `create` (con `options.permissions` opcionales) · `update` · `delete` · `increment` (contador atómico, crea el documento si falta) · `deleteExpired` (borra por campo de fecha, con límite) · `runInTransaction`. El adaptador real es `src/lib/database/appwriteProvider.ts`; los tests usan `src/lib/database/testUtils/fakeDocumentStore.ts`. Las formas de fila viven en el `appwriteRepository.ts` de cada repo (no hay archivo central de filas).
+**Datos:** Appwrite es la fuente mientras no se defina `DATA_PROVIDER=neon` (migración en curso, ver `odd/tasks/migrate-neon-r2.md`) (landing pública + admin CRUD), vía `src/lib/database/repositories/*`, que hablan solo con el puerto `DocumentStore` (`src/lib/database/types.ts`): `listAll` · `findOne` · `getById` · `create` (con `options.permissions` opcionales) · `update` · `delete` · `increment` (contador atómico, crea el documento si falta) · `deleteExpired` (borra por campo de fecha, con límite) · `runInTransaction`. Los adaptadores son `src/lib/database/appwriteProvider.ts` y `src/lib/database/neon/` (Postgres con `pg`, necesita `DATABASE_URL`); con `neon`, tablas y columnas permitidas viven en `neon/schema.ts` y deben coincidir con `database/migrations/`; los tests usan `src/lib/database/testUtils/fakeDocumentStore.ts`. Las formas de fila viven en el `appwriteRepository.ts` de cada repo (no hay archivo central de filas).
 
 **Dos tipos `Product` a propósito:** `src/lib/database/repositories/products/types.ts` es el modelo persistido completo (assignments, `productImages`, `displayOrder`, `isActive`, timestamps) que usan admin y queries; `src/features/catalog/types/index.ts` es la proyección pública, más chica y con opcionales, que consumen las vistas del catálogo. `features/catalog/queries/mappers.ts` convierte uno en otro. No fusionarlos: la vista pública no debe arrastrar campos de admin. Categorías base (6): Amor y Romance, Cumpleaños, Orquídeas Premium, Flores Amarillas, Corporativo y Eventos, Condolencias. Filtros client-side (texto, categoría, precio S/30–800, colores, flores) en `filterProducts.ts`.
 
-**Rate limiting:** `src/lib/rateLimit/` cuenta intentos con `DocumentStore.increment` en la colección `rate_limits` (`count`, `expires_at`) y limpia ventanas vencidas con `deleteExpired` sobre `expires_at`. El login admin falla cerrado si el limitador no responde; el libro de reclamaciones usa `createFailOpenRateLimiter`. La colección debe existir en Appwrite (ver `scripts/provision-private-collections.mjs`).
+**Rate limiting:** `src/lib/rateLimit/` cuenta intentos con `DocumentStore.increment` en la colección `rate_limits` (`count`, `expires_at`) y limpia ventanas vencidas con `deleteExpired` sobre `expires_at`. El login admin falla cerrado si el limitador no responde; el libro de reclamaciones usa `createFailOpenRateLimiter`. Con Neon la tabla la crea `database/migrations/`; con Appwrite la colección debe existir (ver `scripts/provision-private-collections.mjs`).
 
 ---
 
@@ -190,6 +194,10 @@ type LoginResult =
 
 **Recuperar contraseña** (mismo archivo, acciones públicas): `/login` enlaza a `/recuperar-contrasena`, cuyo `requestPasswordRecoveryAction` corre BotID → zod → `recovery-ip` 10 y `recovery-email` 3 por hora (fail-closed) y responde siempre el mismo éxito genérico. El envío corre en `after()`: `auth.requestPasswordRecovery` busca el usuario por email y solo llama a `account.createRecovery` si es miembro confirmado de `admins`; cualquier otro caso o error de Appwrite se traga y se loguea sin email ni secretos. El correo (de Appwrite, no de Resend) lleva a `/restablecer-contrasena?userId&secret`, donde `resetPasswordAction` corre BotID → link válido (si no, `INVALID_LINK`) → contraseña repetida dos veces con al menos 8 caracteres, una mayúscula, un número y un carácter especial, y puntaje zxcvbn ≥ 3 (el tope de 256 se valida pero no se muestra) → `reset-ip` 10 por 15 min (fail-closed) → `account.updateRecovery` y luego `users.deleteSessions` (revoca todas las sesiones). Éxito → `/login?reset=ok`. La política vive en un solo lugar para cliente y servidor: `features/admin/schemas/passwordPolicy.ts` (criterios, etiquetas, schema zod, client-safe) y `passwordStrength.ts` (zxcvbn-ts con diccionarios common + es-es; el server lo importa directo y `ResetPasswordForm` lo carga con `import()` dinámico al escribir, para dejar los diccionarios fuera del bundle inicial; si la carga falla, el botón se habilita con los 4 criterios y decide el server). El formulario muestra barra de seguridad (Radix `Progress` + etiqueta de texto), checklist en vivo y deja «Cambiar contraseña» deshabilitado hasta cumplir todo. Códigos: `VALIDATION` (con `fieldErrors`) · `INVALID_LINK` (401/404 o link malformado) · `WEAK_PASSWORD` (400) · `RATE_LIMITED` · `INTERNAL`. El origen del link sale de `SITE_URL` (`src/lib/auth/recoveryUrl.ts`; si falta o no es http(s), `BUSINESS.website`), **nunca** del header `Host`. Ambas rutas están en `protect` de BotID (`src/instrumentation-client.ts`).
 *Operacional (consola de Appwrite, manual):* registrar el dominio del sitio y `localhost` como plataforma Web (si no, Appwrite rechaza la URL de recuperación) y traducir al español la plantilla de email «Password recovery». La API key necesita los scopes `users.read`, `users.write` y `sessions.write`.
+
+**Con `DATA_PROVIDER=neon`** el login usa better-auth (`src/lib/auth/neon/`, tablas `auth_*` de `database/migrations/0002_admin_auth.sql`), elegido en `src/lib/auth/index.ts`; exige `BETTER_AUTH_SECRET` (32+ caracteres). Reglas: el registro público está cerrado y el handler HTTP de better-auth **no** se expone; la cookie lleva el token firmado con HMAC y cada request lee sesión, rol `admin` y bloqueo desde la base, sin caché; los enlaces de contraseña (recuperación 1 h, invitación 48 h) guardan solo su hash, sirven una vez, los envía Resend y uno nuevo anula el anterior.
+
+**Administradores** (`/admin/administradores`, solo con Neon; con Appwrite la ruta da 404 y las actions fallan): invitar, reenviar y quitar acceso pasan por `AdministratorDirectory` (`src/lib/auth/administrators.ts`). Quitar acceso borra la cuenta y sus sesiones en una transacción con bloqueo: solo un administrador activo puede hacerlo y nunca sobre sí mismo, así que siempre queda al menos uno. Límites: `invite-actor` 20 e `invite-recipient` 3 por hora, fail-closed.
 
 **Cookie de sesión:** `__Host-a_session` (`src/lib/auth/sessionCookie.ts`), escrita y borrada solo por `src/lib/auth/cookieSessionStore.ts` con `httpOnly`, `secure`, `sameSite: 'lax'`, `path: '/'`. Borrarla con `cookies().delete(name)` a secas emite un `Set-Cookie` sin `Secure` que el navegador rechaza para nombres `__Host-`: se borra con `set(name, '', { ...opciones, maxAge: 0 })`. No hay `proxy`/middleware: la autorización vive en `requireAdmin`, no en el borde.
 

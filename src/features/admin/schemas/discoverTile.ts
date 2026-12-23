@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
 import { isDiscoverIconName } from '@/lib/discoverIcons';
-import { isOwnedStorageUrl } from '@/lib/imageStorage/ownership';
+import { isOwnedImageUrl } from '@/lib/imageStorage/ownedImageUrl';
 import { isSafeSiteHref } from '@/lib/safeHref';
 
 import { nonEmptyString } from './common';
@@ -13,7 +13,7 @@ export function isPublicSiteImagePath(value: string): boolean {
 }
 
 export function isDiscoverTileImageUrl(value: string): boolean {
-  return isOwnedStorageUrl(value) || isPublicSiteImagePath(value);
+  return isOwnedImageUrl(value) || isPublicSiteImagePath(value);
 }
 
 const discoverTileImageUrl = z

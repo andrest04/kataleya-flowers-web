@@ -4,7 +4,7 @@ import path from 'node:path';
 import { NextResponse } from 'next/server';
 
 import { AdminAuthError, requireAdmin } from '@/features/admin/utils/auth';
-import { parseOwnedStorageUrl } from '@/lib/imageStorage/ownership';
+import { canonicalImageUrl } from '@/lib/imageStorage/ownedImageUrl';
 import { validateImageBytes } from '@/lib/imageStorage/validateImageBytes';
 
 const LOCAL_IMAGE = /^\/images\/[a-z0-9/_-]+\.(jpg|jpeg|png|webp|avif)$/i;
@@ -80,14 +80,14 @@ export async function GET(request: Request) {
     }
   }
 
-  const owned = parseOwnedStorageUrl(url);
-  if (!owned) {
+  const canonicalUrl = canonicalImageUrl(url);
+  if (!canonicalUrl) {
     return NextResponse.json({ error: 'invalid_url' }, { status: 400 });
   }
 
   let buffer: Buffer<ArrayBuffer> | null;
   try {
-    const response = await fetch(owned.canonicalUrl, { redirect: 'manual' });
+    const response = await fetch(canonicalUrl, { redirect: 'manual' });
     if (!response.ok) {
       return NextResponse.json({ error: 'fetch_failed' }, { status: 502 });
     }

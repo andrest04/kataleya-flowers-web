@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-import { isOwnedStorageUrl, parseOwnedStorageUrl } from '@/lib/imageStorage/ownership';
+import { canonicalImageUrl, isOwnedImageUrl } from '@/lib/imageStorage/ownedImageUrl';
 
 export {
   docNumber,
@@ -33,10 +33,10 @@ export const storedImageUrl = z
   .url('URL inválida')
   .max(2048, 'URL demasiado larga')
   .refine(
-    (value) => isOwnedStorageUrl(value),
+    (value) => isOwnedImageUrl(value),
     'La imagen debe servirse desde el storage propio del proyecto',
   )
-  .transform((value) => parseOwnedStorageUrl(value)?.canonicalUrl ?? value);
+  .transform((value) => canonicalImageUrl(value) ?? value);
 
 export const taxonomyName = z
   .string()
