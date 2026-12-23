@@ -14,7 +14,7 @@ Landing + admin para **Kataleya Flowers**, florería real en Lima, Perú. Negoci
 
 ## Stack
 
-Next.js 16 (App Router, RSC por defecto) · React 19 · TS 5 strict · Tailwind v4 (CSS-only, sin `tailwind.config.*`) · Framer Motion 12 · @dnd-kit · lucide-react · Radix primitives · zod · Appwrite (Auth + DB + Storage, único backend) · Resend (emails transaccionales) · BotID (login) · Vitest · Playwright · next/font/google (Crimson Text + Mulish).
+Next.js 16 (App Router, RSC por defecto) · React 19 · TS 5 strict · Tailwind v4 (CSS-only, sin `tailwind.config.*`) · Framer Motion 12 · @dnd-kit · lucide-react · Radix primitives · zod · Appwrite (Auth + DB + Storage) · Cloudflare R2 (fotos, en transición desde Appwrite) con sharp + aws4fetch · Resend (emails transaccionales) · BotID (login) · Vitest · Playwright · next/font/google (Crimson Text + Mulish).
 
 ## Comandos
 
@@ -55,7 +55,7 @@ Invocar la skill **antes** de trabajar en el área — no improvisar a mano.
 
 | MCP | Cuándo |
 |---|---|
-| `appwrite` | Único backend real (DB, Auth, Storage, Teams). Correr `appwrite_get_context` antes de cualquier operación server-side/repos — no adivinar el estado del proyecto. |
+| `appwrite` | Backend de DB, Auth, Storage y Teams (las fotos nuevas van a R2 cuando está configurado). Correr `appwrite_get_context` antes de cualquier operación server-side/repos — no adivinar el estado del proyecto. |
 | `codegraph` (`codegraph_explore`) | Antes de leer archivos a mano para entender arquitectura, call flow o impacto. **No** usar Read/Glob/Grep como primer paso en preguntas estructurales. |
 | `context7` (`resolve-library-id` → `query-docs`) | Cualquier duda de comportamiento de una librería, framework, SDK o CLI (Playwright, Next, `node-appwrite`, @dnd-kit, zod…). Consultar la doc **antes** de formular una hipótesis, no después de que fallen dos — vale incluso cuando creés saber la respuesta. Preferirlo a WebSearch para documentación; WebSearch queda para lo que no es doc de librería (investigación de negocio, UX, referencias visuales). |
 
@@ -90,7 +90,7 @@ No las silencies: corrige la causa raíz o pide una excepción.
 | **No `@import url(...)` Google Fonts** en CSS | Render-blocking — usar `next/font/google`. |
 | **No duplicar `NAV_LINKS`** | Re-exportar de `src/lib/navigation.ts`. |
 | **Requieren aprobación explícita** | Tocar la paleta · agregar dependencias · modificar `app/layout.tsx` (afecta toda la app). |
-| **`server-only` en módulos con secretos** | Todo módulo que lee secretos (API key de Appwrite, Resend) importa `'server-only'` en la primera línea: `src/lib/appwrite/{config,admin,session,account}.ts`, `src/lib/email/resendProvider.ts`. El paquete lo trae `next` (sin dependencia propia); `vitest.config.ts` lo aliasa a `next/dist/compiled/server-only/empty.js` para los unit tests. Si un client component termina importándolo, el build falla — corregir el import, no quitar la guarda. |
+| **`server-only` en módulos con secretos** | Todo módulo que lee secretos (API key de Appwrite, claves de R2, Resend) importa `'server-only'` en la primera línea: `src/lib/appwrite/{config,admin,session,account}.ts`, `src/lib/imageStorage/{r2Config,r2Client}.ts`, `src/lib/email/resendProvider.ts`. El paquete lo trae `next` (sin dependencia propia); `vitest.config.ts` lo aliasa a `next/dist/compiled/server-only/empty.js` para los unit tests. Si un client component termina importándolo, el build falla — corregir el import, no quitar la guarda. |
 | **IDs de Appwrite en cliente** | Código cliente (y cualquier módulo que solo necesite IDs) importa `APPWRITE_DATABASE_ID` / `APPWRITE_COLLECTIONS` / `APPWRITE_BUCKETS` **solo** de `src/lib/appwrite/ids.ts`, que no tiene secretos ni `server-only`. Nunca de `src/lib/appwrite/config.ts`. |
 | **`lib/` no importa `features/`** | La dependencia va siempre `features → lib`. Reglas de un dominio viven en su feature (p. ej. `features/landing/rules/`), primitivas genéricas en `lib/`. |
 
@@ -139,7 +139,8 @@ src/
     ├── database/             # puerto DocumentStore (types.ts) + appwriteProvider + repositories/*
     ├── rateLimit/            # RateLimiter sobre DocumentStore (colección rate_limits)
     ├── validation/           # primitivas zod genéricas (primitives.ts)
-    └── imageStorage/ · email/
+    ├── imageStorage/         # puerto ImageStorageProvider: R2 si están todas las variables R2_*, si no Appwrite; acepta URLs de ambos (ownedImageUrl.ts)
+    └── email/
 ```
 
 **Rutas:** landing usa anchors `#hero #catalogo #nosotros #contacto`. Catálogo `/catalogo/[categoria]/[slug]`. Rutas dinámicas exportan `generateStaticParams`.
