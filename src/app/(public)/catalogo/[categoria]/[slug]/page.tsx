@@ -21,6 +21,7 @@ import { toCatalogCardProduct } from "@/features/catalog/utils/toCatalogCardProd
 import { heroPositioningKicker } from "@/features/landing/rules/heroPositioning";
 import { getSiteSettings } from "@/features/settings/queries/getSiteSettings";
 import { BUSINESS } from "@/lib/constants";
+import { openGraphImage } from "@/lib/imageStorage/r2Url";
 import { truncateOnWord } from "@/lib/seoText";
 import { floralArrangementsSeoDescription } from "@/lib/siteSettings";
 import { buildProductJsonLd, productImageUrls } from "@/lib/structuredData";
@@ -95,7 +96,7 @@ export async function generateMetadata({
     const ogImages = productImageUrls(product)
       .slice(0, OG_IMAGE_LIMIT)
       .map((url) => ({
-        url,
+        ...openGraphImage(url),
         alt: product.name,
       }));
     const titleBase = `${product.name} | Flores en ${BUSINESS.postalAddress.locality}`;
