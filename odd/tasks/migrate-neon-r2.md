@@ -14,9 +14,9 @@
 
 - [x] T1 Full verified backup outside the repository (`scripts/backup-appwrite.mjs`). Run by the owner on 2026-12-22: 16 tables, 214 rows, 64 photos, 2 users; hashes rechecked independently.
 - [x] T2 Serve original photos so the live site shows images again. Published on 2026-12-22 (merge ece6da6). Commit e3f61f8.
-- [ ] T3 Photos to R2 at `img.kataleyaflowers.com`, with three WebP sizes and compression on upload. Code ready and tested (efd5f1c, 5b9ff8e, 2194775); photos not copied yet.
-- [ ] T4 Create the Neon schema and copy rows with the same IDs and timestamps. `rate_limits` starts empty.
-- [ ] T5 Neon and R2 adapters behind `DocumentStore`, `AuthProvider` and `ImageStorageProvider`.
+- [ ] T3 Photos to R2 at `img.kataleyaflowers.com`, with three WebP sizes and compression on upload. Code ready (efd5f1c, 5b9ff8e, 2194775); all 64 photos (256 files) copied and public on 2026-12-22. Not merged: the live site still uses Appwrite photos.
+- [ ] T4 Create the Neon schema and copy rows with the same IDs and timestamps. `rate_limits` starts empty. Migration and import rehearsed on the Neon branch `rehearsal`; the main branch is still empty.
+- [ ] T5 Neon and R2 adapters behind `DocumentStore`, `AuthProvider` and `ImageStorageProvider`. Images and data done; login (`better-auth`, closed sign-up) and the Administrators screen pending.
 - [ ] T6 Rehearsal on a private deployment.
 - [ ] T7 Cutover with admin and complaints writes paused.
 - [ ] T8 Keep Appwrite for 30 days and automate a weekly backup.
@@ -34,11 +34,18 @@ T2 evidence: `StoredImage.test.ts` failed before the change and passes after it;
 
 T3 code evidence: new tests failed before the change and pass after it; 1025 unit tests, type-check, strict lint and `next build` pass. The dry run of `scripts/photos-to-r2.mjs` checked all 64 photos: 8.50 MB of originals become 1.68 MB (400), 4.01 MB (800), 5.03 MB (1600) and 4.95 MB (link previews). `--apply` was exercised only against a local fake R2, never the real bucket.
 
+T4 evidence: 209 rows in 15 tables imported on `rehearsal` and compared row by row; 11 integration tests pass there (40 concurrent increments without repeats, rollback, conflicts, foreign keys). A production build on that data served 35/35 products, 6/6 categories and 187 photo URLs from R2, with no Appwrite photo left. 1054 unit tests, type-check, strict lint and `next build` pass.
+
+## Decisions
+
+- Foreign keys are enabled: the backup has no orphans and every write creates parents first. Product relations and color or flower assignments cascade; a category in use cannot be deleted.
+- A hidden `sequence` column keeps the Appwrite insertion order, which breaks ties when products share `display_order`.
+- Neon is used only with `DATA_PROVIDER=neon`; setting `DATABASE_URL` alone changes nothing.
+
 ## Open questions
 
 - Vercel plan (Hobby does not allow commercial use).
-- Whether Neon Auth covers password recovery and the admin role.
 
 ## Next step
 
-T3: the owner stores the five `R2_*` variables in `.env`, then runs `node --env-file=.env scripts/photos-to-r2.mjs <backup> --apply`. It writes `url-map.json` inside the backup folder. Rewriting the URLs stored in the database is a separate step that needs approval. Vercel gets the same variables after the code is merged. Photos uploaded after the backup need a new backup before the copy.
+Login with `better-auth` and the Administrators screen, then a private deployment for T6. Data changed in Appwrite after the backup needs a new backup, photo copy and import (`--replace`) before the cutover.

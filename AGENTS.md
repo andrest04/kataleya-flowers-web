@@ -25,6 +25,8 @@ npm run build        # prebuild (scripts/check-no-tailwind-config.mjs) + next bu
 npm run lint:strict  # eslint . --max-warnings 0
 npx tsc --noEmit     # type-check
 npx vitest run       # unit tests (src/**/*.test.ts) — equivale a npm test
+npx vitest run --config vitest.integration.config.ts  # DocumentStore contra Postgres real; exige NEON_TEST_DATABASE_URL de una rama de Neon, nunca la principal
+node --env-file=.env scripts/migrate-neon.mjs --apply  # aplica database/migrations (DATABASE_URL_UNPOOLED, conexión directa)
 npm run test:e2e     # playwright test (local, usa el webServer de playwright.config.ts)
 npx playwright test phase1-verify  # regression baseline (DEBE estar verde siempre)
 npm run doctor       # npx react-doctor@0.9.23 (versión exacta fijada) — lint/a11y/bundle/arquitectura
@@ -90,7 +92,7 @@ No las silencies: corrige la causa raíz o pide una excepción.
 | **No `@import url(...)` Google Fonts** en CSS | Render-blocking — usar `next/font/google`. |
 | **No duplicar `NAV_LINKS`** | Re-exportar de `src/lib/navigation.ts`. |
 | **Requieren aprobación explícita** | Tocar la paleta · agregar dependencias · modificar `app/layout.tsx` (afecta toda la app). |
-| **`server-only` en módulos con secretos** | Todo módulo que lee secretos (API key de Appwrite, claves de R2, Resend) importa `'server-only'` en la primera línea: `src/lib/appwrite/{config,admin,session,account}.ts`, `src/lib/imageStorage/{r2Config,r2Client}.ts`, `src/lib/email/resendProvider.ts`. El paquete lo trae `next` (sin dependencia propia); `vitest.config.ts` lo aliasa a `next/dist/compiled/server-only/empty.js` para los unit tests. Si un client component termina importándolo, el build falla — corregir el import, no quitar la guarda. |
+| **`server-only` en módulos con secretos** | Todo módulo que lee secretos (API key de Appwrite, claves de R2, conexión de Neon, Resend) importa `'server-only'` en la primera línea: `src/lib/appwrite/{config,admin,session,account}.ts`, `src/lib/imageStorage/{r2Config,r2Client}.ts`, `src/lib/database/{index,neon/pool,neon/provider}.ts`, `src/lib/email/resendProvider.ts`. El paquete lo trae `next` (sin dependencia propia); `vitest.config.ts` lo aliasa a `next/dist/compiled/server-only/empty.js` para los unit tests. Si un client component termina importándolo, el build falla — corregir el import, no quitar la guarda. |
 | **IDs de Appwrite en cliente** | Código cliente (y cualquier módulo que solo necesite IDs) importa `APPWRITE_DATABASE_ID` / `APPWRITE_COLLECTIONS` / `APPWRITE_BUCKETS` **solo** de `src/lib/appwrite/ids.ts`, que no tiene secretos ni `server-only`. Nunca de `src/lib/appwrite/config.ts`. |
 | **`lib/` no importa `features/`** | La dependencia va siempre `features → lib`. Reglas de un dominio viven en su feature (p. ej. `features/landing/rules/`), primitivas genéricas en `lib/`. |
 
@@ -136,7 +138,7 @@ src/
     ├── constants.ts · navigation.ts
     ├── appwrite/             # config · admin · session · account (server-only) + ids.ts (IDs client-safe)
     ├── auth/                 # AuthService: appwriteProvider (login, isAdmin), cookieSessionStore, admin.ts (requireAdmin)
-    ├── database/             # puerto DocumentStore (types.ts) + appwriteProvider + repositories/*
+    ├── database/             # puerto DocumentStore (types.ts) + appwriteProvider · neon/ + repositories/*; dataProvider.ts elige
     ├── rateLimit/            # RateLimiter sobre DocumentStore (colección rate_limits)
     ├── validation/           # primitivas zod genéricas (primitives.ts)
     ├── imageStorage/         # puerto ImageStorageProvider: R2 si están todas las variables R2_*, si no Appwrite; acepta URLs de ambos (ownedImageUrl.ts)
@@ -145,11 +147,11 @@ src/
 
 **Rutas:** landing usa anchors `#hero #catalogo #nosotros #contacto`. Catálogo `/catalogo/[categoria]/[slug]`. Rutas dinámicas exportan `generateStaticParams`.
 
-**Datos:** Appwrite es la fuente (landing pública + admin CRUD), vía `src/lib/database/repositories/*`, que hablan solo con el puerto `DocumentStore` (`src/lib/database/types.ts`): `listAll` · `findOne` · `getById` · `create` (con `options.permissions` opcionales) · `update` · `delete` · `increment` (contador atómico, crea el documento si falta) · `deleteExpired` (borra por campo de fecha, con límite) · `runInTransaction`. El adaptador real es `src/lib/database/appwriteProvider.ts`; los tests usan `src/lib/database/testUtils/fakeDocumentStore.ts`. Las formas de fila viven en el `appwriteRepository.ts` de cada repo (no hay archivo central de filas).
+**Datos:** Appwrite es la fuente mientras no se defina `DATA_PROVIDER=neon` (migración en curso, ver `odd/tasks/migrate-neon-r2.md`) (landing pública + admin CRUD), vía `src/lib/database/repositories/*`, que hablan solo con el puerto `DocumentStore` (`src/lib/database/types.ts`): `listAll` · `findOne` · `getById` · `create` (con `options.permissions` opcionales) · `update` · `delete` · `increment` (contador atómico, crea el documento si falta) · `deleteExpired` (borra por campo de fecha, con límite) · `runInTransaction`. Los adaptadores son `src/lib/database/appwriteProvider.ts` y `src/lib/database/neon/` (Postgres con `pg`, necesita `DATABASE_URL`); con `neon`, tablas y columnas permitidas viven en `neon/schema.ts` y deben coincidir con `database/migrations/`; los tests usan `src/lib/database/testUtils/fakeDocumentStore.ts`. Las formas de fila viven en el `appwriteRepository.ts` de cada repo (no hay archivo central de filas).
 
 **Dos tipos `Product` a propósito:** `src/lib/database/repositories/products/types.ts` es el modelo persistido completo (assignments, `productImages`, `displayOrder`, `isActive`, timestamps) que usan admin y queries; `src/features/catalog/types/index.ts` es la proyección pública, más chica y con opcionales, que consumen las vistas del catálogo. `features/catalog/queries/mappers.ts` convierte uno en otro. No fusionarlos: la vista pública no debe arrastrar campos de admin. Categorías base (6): Amor y Romance, Cumpleaños, Orquídeas Premium, Flores Amarillas, Corporativo y Eventos, Condolencias. Filtros client-side (texto, categoría, precio S/30–800, colores, flores) en `filterProducts.ts`.
 
-**Rate limiting:** `src/lib/rateLimit/` cuenta intentos con `DocumentStore.increment` en la colección `rate_limits` (`count`, `expires_at`) y limpia ventanas vencidas con `deleteExpired` sobre `expires_at`. El login admin falla cerrado si el limitador no responde; el libro de reclamaciones usa `createFailOpenRateLimiter`. La colección debe existir en Appwrite (ver `scripts/provision-private-collections.mjs`).
+**Rate limiting:** `src/lib/rateLimit/` cuenta intentos con `DocumentStore.increment` en la colección `rate_limits` (`count`, `expires_at`) y limpia ventanas vencidas con `deleteExpired` sobre `expires_at`. El login admin falla cerrado si el limitador no responde; el libro de reclamaciones usa `createFailOpenRateLimiter`. Con Neon la tabla la crea `database/migrations/`; con Appwrite la colección debe existir (ver `scripts/provision-private-collections.mjs`).
 
 ---
 
