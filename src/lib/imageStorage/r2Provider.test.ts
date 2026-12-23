@@ -24,6 +24,7 @@ interface StoredObject {
 const objects = new Map<string, StoredObject>();
 const authorizations: string[] = [];
 let failOn: ((method: string, key: string) => boolean) | null = null;
+let temporaryFailure: (() => boolean) | null = null;
 let server: Server;
 
 beforeAll(async () => {
@@ -34,11 +35,17 @@ beforeAll(async () => {
       const method = request.method ?? '';
       const key = (request.url ?? '').replace('/bucket/', '');
       authorizations.push(request.headers.authorization ?? '');
+      if (temporaryFailure?.()) {
+        response.writeHead(503).end();
+        return;
+      }
       if (failOn?.(method, key)) {
         response.writeHead(403).end();
         return;
       }
-      if (method === 'PUT') {
+      if (method === 'PUT' && request.headers['content-length'] === undefined) {
+        response.writeHead(411).end();
+      } else if (method === 'PUT') {
         objects.set(key, {
           bytes: Buffer.concat(chunks).length,
           cacheControl: request.headers['cache-control'],
@@ -65,12 +72,23 @@ beforeEach(() => {
   objects.clear();
   authorizations.length = 0;
   failOn = null;
+  temporaryFailure = null;
   vi.spyOn(console, 'error').mockImplementation(() => undefined);
 });
 
 afterEach(() => {
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
+
+function streamRequestBodiesLikeNext(): void {
+  const nativeFetch = globalThis.fetch;
+  vi.stubGlobal('fetch', (input: RequestInfo | URL, init?: RequestInit) => {
+    if (!(input instanceof Request)) return nativeFetch(input, init);
+    const { body, headers, method, signal, url } = input;
+    return nativeFetch(url, { ...init, body, headers, method, signal, duplex: 'half' } as RequestInit);
+  });
+}
 
 async function upload(): Promise<string> {
   const buffer = await sharp({ create: { width: 900, height: 600, channels: 3, background: '#a03050' } }).png().toBuffer();
@@ -78,6 +96,19 @@ async function upload(): Promise<string> {
 }
 
 describe('R2ImageStorageProvider.upload', () => {
+  it('declares the size of each upload when the framework streams Request bodies', async () => {
+    streamRequestBodiesLikeNext();
+    await upload();
+    expect(objects.size).toBe(4);
+  });
+
+  it('retries a temporary R2 failure', async () => {
+    let failures = 1;
+    temporaryFailure = () => failures-- > 0;
+    await upload();
+    expect(objects.size).toBe(4);
+  });
+
   it('stores the four files with signed requests and returns the 1600 URL', async () => {
     const url = await upload();
     const match = /^https:\/\/img\.example\.com\/productos\/([0-9a-f-]{36})\/1600\.webp$/.exec(url);

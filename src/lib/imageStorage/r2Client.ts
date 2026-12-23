@@ -1,11 +1,15 @@
 import 'server-only';
 
-import { AwsClient } from 'aws4fetch';
+import { setTimeout as wait } from 'node:timers/promises';
+
+import { AwsV4Signer } from 'aws4fetch';
 
 import type { R2Settings } from './r2Settings';
 
 const RETRIES = 3;
+const RETRY_BASE_MS = 100;
 const REQUEST_TIMEOUT_MS = 30_000;
+const TOO_MANY_REQUESTS = 429;
 
 export interface R2Object {
   key: string;
@@ -19,22 +23,44 @@ export interface R2Client {
   remove(key: string): Promise<void>;
 }
 
-export function createR2Client(settings: R2Settings): R2Client {
-  const client = new AwsClient({
-    accessKeyId: settings.accessKeyId,
-    secretAccessKey: settings.secretAccessKey,
-    service: 's3',
-    region: 'auto',
-    retries: RETRIES,
-  });
+interface R2RequestContent {
+  body?: Uint8Array<ArrayBuffer>;
+  headers?: Record<string, string>;
+}
 
-  async function send(method: 'PUT' | 'DELETE', key: string, init: RequestInit = {}): Promise<void> {
+function isTemporary(status: number): boolean {
+  return status >= 500 || status === TOO_MANY_REQUESTS;
+}
+
+export function createR2Client(settings: R2Settings): R2Client {
+  async function request(method: 'PUT' | 'DELETE', key: string, content: R2RequestContent): Promise<Response> {
     const path = key.split('/').map(encodeURIComponent).join('/');
-    const response = await client.fetch(`${settings.bucketUrl}/${path}`, {
-      ...init,
+    const signed = await new AwsV4Signer({
       method,
+      url: `${settings.bucketUrl}/${path}`,
+      headers: content.headers,
+      body: content.body,
+      accessKeyId: settings.accessKeyId,
+      secretAccessKey: settings.secretAccessKey,
+      service: 's3',
+      region: 'auto',
+    }).sign();
+
+    return fetch(signed.url, {
+      method,
+      headers: signed.headers,
+      body: content.body,
+      cache: 'no-store',
       signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     });
+  }
+
+  async function send(method: 'PUT' | 'DELETE', key: string, content: R2RequestContent = {}): Promise<void> {
+    let response = await request(method, key, content);
+    for (let retry = 0; retry < RETRIES && isTemporary(response.status); retry += 1) {
+      await wait(RETRY_BASE_MS * 2 ** retry);
+      response = await request(method, key, content);
+    }
     if (!response.ok) throw new Error(`R2 ${method} ${key} failed with status ${response.status}.`);
   }
 
