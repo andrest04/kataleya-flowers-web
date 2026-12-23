@@ -96,7 +96,7 @@ const RECOVERY_IP_POLICY: RateLimitPolicy = { limit: 10, windowMs: HOUR_MS };
 const RECOVERY_EMAIL_POLICY: RateLimitPolicy = { limit: 3, windowMs: HOUR_MS };
 const RESET_IP_POLICY: RateLimitPolicy = { limit: 10, windowMs: LOGIN_WINDOW_MS };
 
-const APPWRITE_ID_PATTERN = /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/;
+const USER_ID_PATTERN = /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,35}$/;
 const MAX_RECOVERY_SECRET_LENGTH = 2048;
 
 const recoveryRequestSchema = z.object({
@@ -109,7 +109,7 @@ const recoveryRequestSchema = z.object({
 });
 
 const recoveryLinkSchema = z.object({
-  userId: z.string().regex(APPWRITE_ID_PATTERN),
+  userId: z.string().regex(USER_ID_PATTERN),
   secret: z.string().min(1).max(MAX_RECOVERY_SECRET_LENGTH),
 });
 
