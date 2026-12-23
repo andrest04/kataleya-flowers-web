@@ -58,6 +58,7 @@ npm run dev                  # http://localhost:3000
 | `R2_ACCOUNT_ID` / `R2_ACCESS_KEY_ID` / `R2_SECRET_ACCESS_KEY` / `R2_BUCKET` / `R2_PUBLIC_URL` | Almacén de fotos; se necesitan las cinco |
 | `RESEND_API_KEY` | API key de Resend |
 | `RESEND_FROM_EMAIL` | Remitente de los emails transaccionales |
+| `CRON_SECRET`, `R2_BACKUP_ACCESS_KEY_ID`, `R2_BACKUP_SECRET_ACCESS_KEY`, `BACKUP_AGE_RECIPIENT`, `BACKUP_NOTIFY_EMAIL` | Respaldo semanal; ver [`docs/recuperacion.md`](docs/recuperacion.md) |
 | `COMPLAINTS_NOTIFY_EMAIL` | Email interno que recibe copia de cada hoja de reclamación |
 | `E2E_ADMIN_EMAIL` / `E2E_ADMIN_PASSWORD` | Credenciales de un admin real, solo para los specs e2e de admin |
 

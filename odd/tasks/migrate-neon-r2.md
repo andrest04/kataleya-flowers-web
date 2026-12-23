@@ -20,7 +20,7 @@
 - [x] T6 Rehearsal: owner tested locally on the `rehearsal` branch; the Vercel preview exposed a 411 on R2 uploads (Next.js streams Request bodies), fixed in adcb695.
 - [x] T7 Cutover on 2026-12-22 (merge 8e3d0fa). 47 pages and 187 photo URLs return 200 live, with no Appwrite photo left. The owner still has to confirm the live panel.
 - [x] T9 Remove Appwrite from the code at the owner's request (2026-12-22). Neon and R2 are the only backends; `DATA_PROVIDER` is no longer read. The fallback testimonials also pointed at Appwrite photos and now use R2.
-- [ ] T8 Automate a weekly backup of Neon and R2, then evaluate Vercel Pro. Update `vitest` (dev-only advisories).
+- [ ] T8 Automate a weekly encrypted backup of Neon and R2, then evaluate Vercel Pro. Code ready and rehearsed: a run through `next start` on `rehearsal` stored 211 rows and 256 photo files (15.8 MB) in 16 s on a local fake bucket, 3 s when nothing changed; it was restored into a temporary Neon branch and compared equal. Pending: recovery key, Vercel variables, publishing, first real run and restore check. Update `vitest` (dev-only advisories).
 
 ## Acceptance
 
@@ -57,3 +57,7 @@ T9 evidence: with every Appwrite variable empty, 949 unit tests, type-check, str
 ## Next step
 
 The owner creates the live password, checks the panel and invites the other administrator. Then T8. Rollback to Appwrite is no longer available after T9. Until automated backups exist, recovery uses the local copy of 2026-12-22 with `scripts/photos-to-r2.mjs` and `scripts/import-to-neon.mjs`, which loses later edits.
+
+## Paused on 2026-12-22
+
+The weekly backup (T8) is saved as work in progress on `feat/migrate-neon-r2`: written but not reviewed, not run end to end, not restored, not merged and not active in Vercel. Any text above that describes it as working is not verified yet. Resume with the end-to-end run against `rehearsal` and the restore check.

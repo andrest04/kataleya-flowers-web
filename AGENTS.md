@@ -28,6 +28,9 @@ npx vitest run       # unit tests (src/**/*.test.ts) — equivale a npm test
 npx vitest run --config vitest.integration.config.ts  # DocumentStore contra Postgres real; exige NEON_TEST_DATABASE_URL de una rama de Neon, nunca la principal
 node --env-file=.env scripts/create-admin.mjs --email=… --name=… --apply  # primer administrador en Neon (invita por correo)
 node --env-file=.env scripts/migrate-neon.mjs --apply  # aplica database/migrations (DATABASE_URL_UNPOOLED, conexión directa)
+node scripts/backup-keygen.mjs <archivo>  # clave de recuperación, siempre fuera del repo
+node --env-file=.env scripts/backup-download.mjs <carpeta>  # baja y verifica un respaldo (cifrado)
+node --env-file=.env scripts/backup-restore.mjs <respaldo> --identity=<clave>  # prueba; --apply restaura en una rama vacía
 npm run test:e2e     # playwright test (local, usa el webServer de playwright.config.ts)
 npx playwright test phase1-verify  # regression baseline (DEBE estar verde siempre)
 npm run doctor       # npx react-doctor@0.9.23 (versión exacta fijada) — lint/a11y/bundle/arquitectura
@@ -92,7 +95,7 @@ No las silencies: corrige la causa raíz o pide una excepción.
 | **No `@import url(...)` Google Fonts** en CSS | Render-blocking — usar `next/font/google`. |
 | **No duplicar `NAV_LINKS`** | Re-exportar de `src/lib/navigation.ts`. |
 | **Requieren aprobación explícita** | Tocar la paleta · agregar dependencias · modificar `app/layout.tsx` (afecta toda la app). |
-| **`server-only` en módulos con secretos** | Todo módulo que lee secretos (claves de R2, conexión de Neon, Resend) importa `'server-only'` en la primera línea: `src/lib/imageStorage/{r2Config,r2Client}.ts`, `src/lib/database/{index,neon/pool,neon/sharedPool,neon/provider}.ts`, `src/lib/auth/neon/index.ts`, `src/lib/email/resendProvider.ts`. El paquete lo trae `next` (sin dependencia propia); `vitest.config.ts` lo aliasa a `next/dist/compiled/server-only/empty.js` para los unit tests. Si un client component termina importándolo, el build falla — corregir el import, no quitar la guarda. |
+| **`server-only` en módulos con secretos** | Todo módulo que lee secretos (claves de R2, conexión de Neon, Resend) importa `'server-only'` en la primera línea: `src/lib/imageStorage/{r2Config,r2Client}.ts`, `src/lib/backup/index.ts`, `src/lib/database/{index,neon/pool,neon/sharedPool,neon/provider}.ts`, `src/lib/auth/neon/index.ts`, `src/lib/email/resendProvider.ts`. El paquete lo trae `next` (sin dependencia propia); `vitest.config.ts` lo aliasa a `next/dist/compiled/server-only/empty.js` para los unit tests. Si un client component termina importándolo, el build falla — corregir el import, no quitar la guarda. |
 | **Nombres de tablas** | Salen de `COLLECTIONS` (`src/lib/database/collections.ts`), sin secretos ni `server-only`. |
 | **`lib/` no importa `features/`** | La dependencia va siempre `features → lib`. Reglas de un dominio viven en su feature (p. ej. `features/landing/rules/`), primitivas genéricas en `lib/`. |
 
@@ -124,7 +127,7 @@ src/
 │   ├── (public)/             # landing (page.tsx), catalogo, buscar y libro-de-reclamaciones
 │   ├── (admin)/admin/        # page · inicio · productos · categorias · reclamos · configuracion (auth)
 │   ├── (auth)/login/
-│   └── api/images/{upload,source} · api/admin/{product-color-usage,flower-type-usage}
+│   └── api/images/{upload,source} · api/admin/{product-color-usage,flower-type-usage} · api/cron/backup
 ├── components/
 │   ├── shared/               # Navbar, Footer, WhatsAppFloat, BusinessHoursBadge
 │   └── ui/                   # design system + primitives/ (shadcn/Radix)
@@ -141,6 +144,8 @@ src/
     ├── rateLimit/            # RateLimiter sobre DocumentStore (colección rate_limits)
     ├── validation/           # primitivas zod genéricas (primitives.ts)
     ├── imageStorage/         # puerto ImageStorageProvider sobre R2; exige todas las variables R2_* y solo acepta URLs propias (ownedImageUrl.ts)
+    ├── r2/                   # petición firmada a R2 (única que usa aws4fetch), con reintentos
+    ├── backup/               # respaldo semanal cifrado de Neon y las fotos
     └── email/
 ```
 
@@ -151,6 +156,8 @@ src/
 **Dos tipos `Product` a propósito:** `src/lib/database/repositories/products/types.ts` es el modelo persistido completo (assignments, `productImages`, `displayOrder`, `isActive`, timestamps) que usan admin y queries; `src/features/catalog/types/index.ts` es la proyección pública, más chica y con opcionales, que consumen las vistas del catálogo. `features/catalog/queries/mappers.ts` convierte uno en otro. No fusionarlos: la vista pública no debe arrastrar campos de admin. Categorías base (6): Amor y Romance, Cumpleaños, Orquídeas Premium, Flores Amarillas, Corporativo y Eventos, Condolencias. Filtros client-side (texto, categoría, precio S/30–800, colores, flores) en `filterProducts.ts`.
 
 **Rate limiting:** `src/lib/rateLimit/` cuenta intentos con `DocumentStore.increment` en la colección `rate_limits` (`count`, `expires_at`) y limpia ventanas vencidas con `deleteExpired` sobre `expires_at`. El login admin falla cerrado si el limitador no responde; el libro de reclamaciones usa `createFailOpenRateLimiter`. La tabla la crea `database/migrations/`.
+
+**Respaldo semanal:** `vercel.json` llama los domingos a `/api/cron/backup` (exige `CRON_SECRET`; sin él responde 401). `src/lib/backup/` copia en una transacción de solo lectura todas las tablas de `public`, menos `EXCLUDED_TABLES` (`snapshot.ts`): una tabla nueva entra sola. Las fotos se copian una vez y se renuevan a los 28 días, para que el bloqueo de 49 días del bucket siempre las cubra. Todo va cifrado con `BACKUP_AGE_RECIPIENT`; la clave privada nunca está en el servidor. El manifiesto se escribe al final: sin manifiesto no hay respaldo. Los módulos que usan los scripts importan con extensión `.ts` y sin `server-only`. Guía de recuperación: [`docs/recuperacion.md`](docs/recuperacion.md).
 
 ---
 
