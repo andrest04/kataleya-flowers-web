@@ -16,7 +16,7 @@
 - [x] T2 Serve original photos so the live site shows images again. Published on 2026-12-22 (merge ece6da6). Commit e3f61f8.
 - [ ] T3 Photos to R2 at `img.kataleyaflowers.com`, with three WebP sizes and compression on upload. Code ready (efd5f1c, 5b9ff8e, 2194775); all 64 photos (256 files) copied and public on 2026-12-22. Not merged: the live site still uses Appwrite photos.
 - [ ] T4 Create the Neon schema and copy rows with the same IDs and timestamps. `rate_limits` starts empty. Migration and import rehearsed on the Neon branch `rehearsal`; the main branch is still empty.
-- [ ] T5 Neon and R2 adapters behind `DocumentStore`, `AuthProvider` and `ImageStorageProvider`. Images and data done; login (`better-auth`, closed sign-up) and the Administrators screen pending.
+- [x] T5 Neon and R2 adapters behind `DocumentStore`, `AuthProvider` and `ImageStorageProvider`. Images, data, login (`better-auth`, closed sign-up) and the Administrators screen done; selected only with `DATA_PROVIDER=neon`.
 - [ ] T6 Rehearsal on a private deployment.
 - [ ] T7 Cutover with admin and complaints writes paused.
 - [ ] T8 Keep Appwrite for 30 days and automate a weekly backup.
@@ -36,7 +36,12 @@ T3 code evidence: new tests failed before the change and pass after it; 1025 uni
 
 T4 evidence: 209 rows in 15 tables imported on `rehearsal` and compared row by row; 11 integration tests pass there (40 concurrent increments without repeats, rollback, conflicts, foreign keys). A production build on that data served 35/35 products, 6/6 categories and 187 photo URLs from R2, with no Appwrite photo left. 1054 unit tests, type-check, strict lint and `next build` pass.
 
+T5 login evidence: 14 integration tests on `rehearsal` (closed sign-up, single-use and expired links, session revocation, concurrent invitations and removals) and a real browser run with a fake mail server: invitation, password, login, recovery, access removal, product create, edit and delete, and one complaint. Test rows were deleted and the complaints counter restored. 1077 unit tests, type-check, strict lint and `next build` pass.
+
 ## Decisions
+
+- Auth tables live in `public` with the `auth_` prefix: a separate schema needs `kysely` as a direct dependency, and Neon's pooler does not accept `search_path` at startup.
+- Removing access deletes the account, so the same person can be invited again.
 
 - Foreign keys are enabled: the backup has no orphans and every write creates parents first. Product relations and color or flower assignments cascade; a category in use cannot be deleted.
 - A hidden `sequence` column keeps the Appwrite insertion order, which breaks ties when products share `display_order`.
@@ -44,8 +49,8 @@ T4 evidence: 209 rows in 15 tables imported on `rehearsal` and compared row by r
 
 ## Open questions
 
-- Vercel plan (Hobby does not allow commercial use).
+- None. The site stays on Vercel Hobby until the migration ends; then the owner evaluates Pro.
 
 ## Next step
 
-Login with `better-auth` and the Administrators screen, then a private deployment for T6. Data changed in Appwrite after the backup needs a new backup, photo copy and import (`--replace`) before the cutover.
+A private deployment for T6. Variables the cutover needs: `DATA_PROVIDER`, `DATABASE_URL`, `DATABASE_URL_UNPOOLED` (scripts only), `BETTER_AUTH_SECRET`, `SITE_URL`, `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `COMPLAINTS_NOTIFY_EMAIL`, `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `R2_PUBLIC_URL`. After the import, run `scripts/create-admin.mjs` for the first administrator. Data changed in Appwrite after the backup needs a new backup, photo copy and import (`--replace`) before the cutover.
