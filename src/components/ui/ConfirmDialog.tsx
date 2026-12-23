@@ -1,6 +1,7 @@
 'use client';
 
 import { AlertTriangle } from 'lucide-react';
+import { useRef } from 'react';
 
 import {
   AlertDialog,
@@ -24,6 +25,7 @@ interface ConfirmDialogProps {
   confirmLabel?: string;
   cancelLabel?: string;
   loading?: boolean;
+  loadingLabel?: string;
   confirmDisabled?: boolean;
   variant?: ConfirmVariant;
   onConfirm: () => void;
@@ -39,12 +41,15 @@ export default function ConfirmDialog({
   confirmLabel = 'Eliminar',
   cancelLabel = 'Cancelar',
   loading = false,
+  loadingLabel = 'Eliminando…',
   confirmDisabled = false,
   variant = 'destructive',
   onConfirm,
   onCancel,
   children,
 }: ConfirmDialogProps) {
+  const restoreFocusRef = useRef<HTMLElement | null>(null);
+
   function handleOpenChange(next: boolean) {
     if (!next) onCancel?.();
     onOpenChange?.(next);
@@ -52,7 +57,15 @@ export default function ConfirmDialog({
 
   return (
     <AlertDialog open={open} onOpenChange={handleOpenChange}>
-      <AlertDialogContent>
+      <AlertDialogContent
+        onOpenAutoFocus={() => {
+          restoreFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+        }}
+        onCloseAutoFocus={(event) => {
+          event.preventDefault();
+          if (restoreFocusRef.current?.isConnected) restoreFocusRef.current.focus();
+        }}
+      >
         <AlertDialogHeader>
           {variant === 'destructive' && (
             <AlertDialogMedia
@@ -77,7 +90,7 @@ export default function ConfirmDialog({
             onClick={onConfirm}
             disabled={loading || confirmDisabled}
           >
-            {loading ? 'Eliminando…' : confirmLabel}
+            {loading ? loadingLabel : confirmLabel}
           </AlertDialogAction>
         </AlertDialogFooter>
       </AlertDialogContent>
