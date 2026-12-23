@@ -13,6 +13,8 @@ import { createBetterAuth } from './betterAuth';
 import { createNeonAuthProvider } from './provider';
 import { readAuthSecret } from './secret';
 
+const EMAIL_ADDRESS = /[^\s<>"'()]+@[^\s<>"'()]+/g;
+
 const sendEmail: SendPasswordEmail = async (to, { html, subject }) => {
   const from = process.env.RESEND_FROM_EMAIL;
   if (!from) {
@@ -22,7 +24,9 @@ const sendEmail: SendPasswordEmail = async (to, { html, subject }) => {
   const result = await emailProvider.sendBatch([
     { from, to: [to], subject, html, headers: { 'X-Entity-Ref-ID': randomUUID() } },
   ]);
-  if (!result.ok) console.error('[auth] email provider rejected the message');
+  if (!result.ok) {
+    console.error('[auth] email provider rejected the message:', result.error.replace(EMAIL_ADDRESS, '<email>'));
+  }
   return result.ok;
 };
 

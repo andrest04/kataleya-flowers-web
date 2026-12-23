@@ -66,6 +66,7 @@ const CSP_REPORT_ONLY = [
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
+  logging: { serverFunctions: false },
   experimental: {
     turbopackFileSystemCacheForDev: true,
   },
