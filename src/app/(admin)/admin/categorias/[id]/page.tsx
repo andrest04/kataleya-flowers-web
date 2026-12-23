@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
+import Button from '@/components/ui/Button';
 import CategoryForm from '@/features/admin/components/CategoryForm';
 import { getAdminCategoryById } from '@/features/admin/queries/categories';
 
@@ -34,16 +35,21 @@ export default async function EditarCategoriaPage({ params }: EditarCategoriaPag
         </Link>
       </div>
 
-      <div>
-        <h1
-          className="text-2xl font-serif font-semibold"
-          style={{ color: 'var(--color-dark)' }}
-        >
-          Editar categoría
-        </h1>
-        <p className="text-sm mt-1" style={{ color: 'var(--color-muted)' }}>
-          {category.name}
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <h1
+            className="text-2xl font-serif font-semibold"
+            style={{ color: 'var(--color-dark)' }}
+          >
+            Editar categoría
+          </h1>
+          <p className="text-sm mt-1" style={{ color: 'var(--color-muted)' }}>
+            {category.name}
+          </p>
+        </div>
+        <Button variant="primary" size="sm" href={`/admin/categorias/${category.id}/productos`}>
+          Gestionar productos
+        </Button>
       </div>
 
       <div

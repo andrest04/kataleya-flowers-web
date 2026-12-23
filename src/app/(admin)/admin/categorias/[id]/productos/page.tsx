@@ -3,7 +3,7 @@ import { notFound } from 'next/navigation';
 
 import ProductListClient from '@/features/admin/components/ProductListClient';
 import { getAdminCategoryById } from '@/features/admin/queries/categories';
-import { getAdminProductList } from '@/features/admin/queries/products';
+import { getAdminCategoryProducts } from '@/features/admin/queries/products';
 
 interface CategoryProductsPageProps {
   params: Promise<{ id: string }>;
@@ -34,10 +34,7 @@ export default async function CategoryProductsPage({
     notFound();
   }
 
-  const productList = await getAdminProductList({
-    page: parsePage(resolvedSearchParams.page),
-    categoryId: category.id,
-  });
+  const productList = await getAdminCategoryProducts(category.id, parsePage(resolvedSearchParams.page));
   const workspaceHref = `/admin/categorias/${category.id}/productos`;
 
   return (

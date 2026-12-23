@@ -9,6 +9,7 @@ import {
 export type { AdminProductListPage, AdminProductListRow, Product };
 
 export const ADMIN_PRODUCT_PAGE_SIZE = 25;
+const CATEGORY_PRODUCT_PAGE_SIZE = 100;
 
 export interface AdminProductListParams {
   page: number;
@@ -42,6 +43,14 @@ export async function getAdminProductList({
     status,
     gallery,
   });
+}
+
+export async function getAdminCategoryProducts(
+  categoryId: string,
+  page: number,
+): Promise<AdminProductListPage> {
+  await requireAdmin();
+  return productsRepository.listAdminPage({ page, pageSize: CATEGORY_PRODUCT_PAGE_SIZE, categoryId });
 }
 
 export async function getAdminProductById(id: string): Promise<Product | null> {

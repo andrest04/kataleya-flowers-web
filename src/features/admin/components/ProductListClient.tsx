@@ -45,7 +45,7 @@ export default function ProductListClient({
         emptyMessage={emptyMessage}
       />
 
-      {pagination.total > 0 ? (
+      {totalPages > 1 ? (
         <nav aria-label="Paginación de productos" className="flex items-center justify-between gap-3">
           <p className="text-sm" style={{ color: 'var(--color-muted)' }}>
             Página {pagination.page} de {totalPages}
