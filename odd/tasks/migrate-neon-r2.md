@@ -39,6 +39,8 @@ T4 evidence: 209 rows in 15 tables imported on `rehearsal` and compared row by r
 
 T5 login evidence: 14 integration tests on `rehearsal` (closed sign-up, single-use and expired links, session revocation, concurrent invitations and removals) and a real browser run with a fake mail server: invitation, password, login, recovery, access removal, product create, edit and delete, and one complaint. Test rows were deleted and the complaints counter restored. 1077 unit tests, type-check, strict lint and `next build` pass.
 
+T9 evidence: with every Appwrite variable empty, 949 unit tests, type-check, strict lint, `next build` and 25 integration tests on `rehearsal` pass. A production build on `rehearsal` served the public pages and an authenticated browser run created, edited and deleted a product and edited a category; test rows were removed.
+
 ## Decisions
 
 - Auth tables live in `public` with the `auth_` prefix: a separate schema needs `kysely` as a direct dependency, and Neon's pooler does not accept `search_path` at startup.
