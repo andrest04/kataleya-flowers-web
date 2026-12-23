@@ -12,7 +12,7 @@
 
 ## Tasks
 
-- [ ] T1 Full verified backup outside the repository (`scripts/backup-appwrite.mjs`). Script written; the owner has not run it yet.
+- [x] T1 Full verified backup outside the repository (`scripts/backup-appwrite.mjs`). Run by the owner on 2026-12-22: 16 tables, 214 rows, 64 photos, 2 users; hashes rechecked independently.
 - [ ] T2 Serve original photos so the live site shows images again. Implemented; publishing needs owner approval. Commit e3f61f8.
 - [ ] T3 Photos to R2 at `img.kataleyaflowers.com`, with three WebP sizes and compression on upload.
 - [ ] T4 Create the Neon schema and copy rows with the same IDs and timestamps. `rate_limits` starts empty.
@@ -40,4 +40,4 @@ T2 evidence: `StoredImage.test.ts` failed before the change and passes after it;
 
 ## Next step
 
-Owner runs the backup, then approves publishing T2.
+Owner approves publishing T2, then T3 starts.
