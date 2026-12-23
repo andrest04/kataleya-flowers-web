@@ -36,8 +36,8 @@ T2 evidence: `StoredImage.test.ts` failed before the change and passes after it;
 
 - Vercel plan (Hobby does not allow commercial use).
 - Whether Neon Auth covers password recovery and the admin role.
-- Whether R2 requires a payment card.
+- Approval to add `sharp` and an S3 client as dependencies.
 
 ## Next step
 
-T3: the owner enables R2 in Cloudflare and shares access through local environment variables.
+T3: R2 bucket `kataleya-images` (ENAM) and `img.kataleyaflowers.com` are live. The owner creates a bucket-scoped token and stores it in `.env`, then photos are copied.
