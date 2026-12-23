@@ -8,12 +8,12 @@
 
 **Route:** T1 and T2 inline (small, understood). T3 to T5 delegated per the writer trigger.
 
-**Delivery strategy:** ask-on-risk.
+**Delivery strategy:** direct merges to main, no pull requests (owner works alone).
 
 ## Tasks
 
 - [x] T1 Full verified backup outside the repository (`scripts/backup-appwrite.mjs`). Run by the owner on 2026-12-22: 16 tables, 214 rows, 64 photos, 2 users; hashes rechecked independently.
-- [ ] T2 Serve original photos so the live site shows images again. Implemented; publishing needs owner approval. Commit e3f61f8.
+- [x] T2 Serve original photos so the live site shows images again. Published on 2026-12-22 (merge ece6da6). Commit e3f61f8.
 - [ ] T3 Photos to R2 at `img.kataleyaflowers.com`, with three WebP sizes and compression on upload.
 - [ ] T4 Create the Neon schema and copy rows with the same IDs and timestamps. `rate_limits` starts empty.
 - [ ] T5 Neon and R2 adapters behind `DocumentStore`, `AuthProvider` and `ImageStorageProvider`.
@@ -40,4 +40,4 @@ T2 evidence: `StoredImage.test.ts` failed before the change and passes after it;
 
 ## Next step
 
-Owner approves publishing T2, then T3 starts.
+T3: the owner enables R2 in Cloudflare and shares access through local environment variables.
