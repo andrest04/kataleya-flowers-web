@@ -72,8 +72,12 @@ async function save(relativePath, bytes) {
   return sha256;
 }
 
+function keepBigIntegers(_key, value) {
+  return typeof value === 'bigint' ? JSON.rawJSON(value.toString()) : value;
+}
+
 function toJson(value) {
-  return Buffer.from(JSON.stringify(value, null, 2));
+  return Buffer.from(JSON.stringify(value, keepBigIntegers, 2));
 }
 
 const problems = [];
@@ -134,5 +138,9 @@ manifest.problems = problems;
 await save('manifest.json', toJson(manifest));
 
 console.log(`\nCopia guardada en ${root}`);
-if (problems.length > 0) fail(`Copia INCOMPLETA:\n- ${problems.join('\n- ')}`);
-console.log('Copia completa y verificada');
+if (problems.length > 0) {
+  console.error(`Copia INCOMPLETA:\n- ${problems.join('\n- ')}`);
+  process.exitCode = 1;
+} else {
+  console.log('Copia completa y verificada');
+}
