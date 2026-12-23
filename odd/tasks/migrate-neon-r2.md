@@ -14,12 +14,12 @@
 
 - [x] T1 Full verified backup outside the repository (`scripts/backup-appwrite.mjs`). Run by the owner on 2026-12-22: 16 tables, 214 rows, 64 photos, 2 users; hashes rechecked independently.
 - [x] T2 Serve original photos so the live site shows images again. Published on 2026-12-22 (merge ece6da6). Commit e3f61f8.
-- [ ] T3 Photos to R2 at `img.kataleyaflowers.com`, with three WebP sizes and compression on upload. Code ready (efd5f1c, 5b9ff8e, 2194775); all 64 photos (256 files) copied and public on 2026-12-22. Not merged: the live site still uses Appwrite photos.
-- [ ] T4 Create the Neon schema and copy rows with the same IDs and timestamps. `rate_limits` starts empty. Migration and import rehearsed on the Neon branch `rehearsal`; the main branch is still empty.
+- [x] T3 Photos to R2 at `img.kataleyaflowers.com`, with three WebP sizes and compression on upload. Code ready (efd5f1c, 5b9ff8e, 2194775); all 64 photos (256 files) copied and public on 2026-12-22. Live since 2026-12-22 (merge 8e3d0fa).
+- [x] T4 Create the Neon schema and copy rows with the same IDs and timestamps. `rate_limits` starts empty. 209 rows imported into the main branch from the 2026-12-22 backup and compared row by row.
 - [x] T5 Neon and R2 adapters behind `DocumentStore`, `AuthProvider` and `ImageStorageProvider`. Images, data, login (`better-auth`, closed sign-up) and the Administrators screen done; selected only with `DATA_PROVIDER=neon`.
-- [ ] T6 Rehearsal on a private deployment.
-- [ ] T7 Cutover with admin and complaints writes paused.
-- [ ] T8 Keep Appwrite for 30 days and automate a weekly backup.
+- [x] T6 Rehearsal: owner tested locally on the `rehearsal` branch; the Vercel preview exposed a 411 on R2 uploads (Next.js streams Request bodies), fixed in adcb695.
+- [x] T7 Cutover on 2026-12-22 (merge 8e3d0fa). 47 pages and 187 photo URLs return 200 live, with no Appwrite photo left. The owner still has to confirm the live panel.
+- [ ] T8 Keep Appwrite until 2027-01-21, automate a weekly backup of Neon and R2, then evaluate Vercel Pro. Update `vitest` (dev-only advisories).
 
 ## Acceptance
 
@@ -53,4 +53,4 @@ T5 login evidence: 14 integration tests on `rehearsal` (closed sign-up, single-u
 
 ## Next step
 
-A private deployment for T6. Variables the cutover needs: `DATA_PROVIDER`, `DATABASE_URL`, `DATABASE_URL_UNPOOLED` (scripts only), `BETTER_AUTH_SECRET`, `SITE_URL`, `RESEND_API_KEY`, `RESEND_FROM_EMAIL`, `COMPLAINTS_NOTIFY_EMAIL`, `R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET`, `R2_PUBLIC_URL`. After the import, run `scripts/create-admin.mjs` for the first administrator. Data changed in Appwrite after the backup needs a new backup, photo copy and import (`--replace`) before the cutover.
+The owner creates the live password, checks the panel and invites the other administrator. Then T8. Rollback: remove `DATA_PROVIDER` in Vercel and redeploy; edits already made in Neon must be copied by hand.
