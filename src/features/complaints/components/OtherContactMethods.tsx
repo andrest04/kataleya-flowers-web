@@ -1,6 +1,7 @@
 import { Mail, MapPin, MessageCircle } from 'lucide-react';
 import Link from 'next/link';
 
+import { formatPhone } from '@/lib/formatPhone';
 import type { SiteSettings } from '@/lib/siteSettings';
 
 const CARD_CLASS =
@@ -15,7 +16,7 @@ export default function OtherContactMethods({ settings }: OtherContactMethodsPro
     {
       icon: MessageCircle,
       label: 'WhatsApp',
-      value: `+${settings.phone}`,
+      value: formatPhone(settings.phone),
       href: settings.whatsapp,
       external: true,
     },

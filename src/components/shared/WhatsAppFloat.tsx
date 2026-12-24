@@ -10,7 +10,7 @@ interface WhatsAppFloatProps {
   settings: Pick<SiteSettings, 'messages' | 'phone'>;
 }
 
-const PRODUCT_PATH = /^\/catalogo\/[^/]+\/[^/]+\/?$/;
+const PATHS_WITHOUT_FLOAT = /^\/(?:catalogo\/[^/]+\/[^/]+|libro-de-reclamaciones)\/?$/;
 
 export default function WhatsAppFloat({ settings }: WhatsAppFloatProps) {
   const pathname = usePathname();
@@ -30,7 +30,7 @@ export default function WhatsAppFloat({ settings }: WhatsAppFloatProps) {
     };
   }, [pathname]);
 
-  if (PRODUCT_PATH.test(pathname)) return null;
+  if (PATHS_WITHOUT_FLOAT.test(pathname)) return null;
 
   const isCovered = coveredPath === pathname;
 
