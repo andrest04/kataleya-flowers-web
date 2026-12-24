@@ -45,7 +45,7 @@ export default async function Footer({ settings }: FooterProps) {
             </Link>
           </div>
 
-          <div className="grid grid-cols-2 gap-x-6 gap-y-8 lg:ml-auto lg:mr-10 lg:flex lg:flex-row lg:flex-wrap lg:gap-x-[88.8889px] lg:gap-y-0">
+          <div className="grid grid-cols-2 gap-x-6 gap-y-8 xl:grid-cols-[repeat(4,auto)] xl:justify-between xl:gap-x-10">
             <nav aria-label="Catálogo" className="space-y-3">
               <p className="font-body text-xs font-semibold tracking-[0.15em] uppercase opacity-70">
                 Catálogo
@@ -145,7 +145,7 @@ export default async function Footer({ settings }: FooterProps) {
                     Nosotros
                   </FooterAnchorLink>
                 </li>
-                <li className="opacity-80">
+                <li className="max-w-44 opacity-80">
                   {settings.hours.weekdays} · {formatHours(settings.hours.time)}
                 </li>
                 <li className="opacity-80">{settings.location}</li>
@@ -156,7 +156,7 @@ export default async function Footer({ settings }: FooterProps) {
       </div>
 
       <div className="flex items-center px-4 pt-6 pb-14 sm:px-6 lg:px-[77px]">
-        <div className="-ml-1 flex items-center gap-5">
+        <div className="flex items-center gap-5">
           <a
             href={settings.instagram}
             target="_blank"

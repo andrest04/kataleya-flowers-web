@@ -7,7 +7,7 @@ export default async function PromoBanners() {
   if (banners.length === 0) return null;
 
   return (
-    <section className="px-4 py-12 sm:px-8 lg:px-12">
+    <section className="px-4 py-12 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-[110rem]">
         <div className="grid gap-4 sm:grid-cols-2 sm:gap-6">
           {banners.map((banner) => (

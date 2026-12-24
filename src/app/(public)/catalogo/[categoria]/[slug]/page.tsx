@@ -253,7 +253,11 @@ export default async function ProductoPage({
                 align="left"
                 as="h2"
               />
-              <Carousel ariaLabel="También te puede gustar">
+              <Carousel
+                ariaLabel="También te puede gustar"
+                leftInsetClassName="pl-0 scroll-pl-0"
+                fullBleed={false}
+              >
                 {relatedProducts.map((related) => (
                   <div
                     key={related.id}
