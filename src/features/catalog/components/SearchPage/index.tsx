@@ -59,7 +59,7 @@ export default function SearchPage({
       className="min-h-screen overflow-x-clip bg-(--color-cream) px-4 pb-16 pt-6 sm:px-12 lg:px-16"
     >
       <header className="mx-auto max-w-8xl">
-        <h1 className="text-center font-heading text-[28px] leading-[1.25] text-balance break-words text-(--color-dark) sm:text-[32px] lg:text-[40px]">
+        <h1 className="text-center font-heading text-[28px] leading-[1.25] text-balance break-words text-(--color-primary) sm:text-[32px] lg:text-[40px]">
           {hasQuery ? `Resultados para “${query}”` : 'Busca en la tienda'}
         </h1>
         <SearchStoreForm query={query} announcement={announcement} />
@@ -67,7 +67,7 @@ export default function SearchPage({
 
       {hasQuery ? (
         <div
-          className={`mx-auto max-w-[110rem] ${results.length > 0 ? 'mt-16 sm:mt-20' : 'mt-10 sm:mt-12'}`}
+          className={`mx-auto max-w-[110rem] ${results.length > 0 ? 'mt-6 sm:mt-8' : 'mt-10 sm:mt-12'}`}
         >
           {results.length > 0 ? (
             <CatalogCollection

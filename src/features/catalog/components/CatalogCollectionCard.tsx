@@ -6,11 +6,25 @@ import type { CatalogCardProduct } from '@/features/catalog/types';
 import { getCardMeta } from '@/features/catalog/utils/cardMeta';
 import { getEffectivePrice } from '@/features/catalog/utils/filterProducts';
 
+type CardSize = 'default' | 'compact' | 'grid';
+
+const NAME_CLASSES: Record<CardSize, string> = {
+  default: 'text-2xl',
+  compact: 'text-xl',
+  grid: 'text-lg sm:text-2xl',
+};
+
+const PRICE_CLASSES: Record<CardSize, string> = {
+  default: 'text-lg',
+  compact: 'text-sm',
+  grid: 'text-base sm:text-lg',
+};
+
 interface CatalogCollectionCardProps {
   product: CatalogCardProduct;
   categorySlug: string;
   onClick?: () => void;
-  size?: 'default' | 'compact';
+  size?: CardSize;
   sizes?: string;
   preload?: boolean;
   loading?: ImageProps['loading'];
@@ -62,9 +76,7 @@ export default function CatalogCollectionCard({
         </span>
         <span className="block px-1 pb-2 pt-4 text-center">
           <span
-            className={`line-clamp-2 block font-heading leading-tight text-(--color-dark) ${
-              size === 'compact' ? 'text-xl' : 'text-2xl'
-            }`}
+            className={`line-clamp-2 block font-heading leading-tight text-(--color-dark) ${NAME_CLASSES[size]}`}
           >
             {product.name}
           </span>
@@ -74,9 +86,7 @@ export default function CatalogCollectionCard({
             </span>
           )}
           <span
-            className={`mt-1 block font-body leading-none tabular-nums text-(--color-dark) ${
-              size === 'compact' ? 'text-sm' : 'text-lg'
-            }`}
+            className={`mt-1 block font-body leading-none tabular-nums text-(--color-dark) ${PRICE_CLASSES[size]}`}
           >
             {product.priceTable?.length ? 'Desde ' : ''}S/ {formattedPrice}
           </span>
