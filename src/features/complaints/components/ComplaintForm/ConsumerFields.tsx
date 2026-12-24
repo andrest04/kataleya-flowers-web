@@ -103,7 +103,7 @@ export default function ConsumerFields({
           />
           <FieldError id="err-consumerPhone" message={errors.consumerPhone} />
         </FormField>
-        <FormField label="Email" required htmlFor="consumerEmail">
+        <FormField label="Correo" required htmlFor="consumerEmail">
           <Input
             className={FIELD_CLASS}
             id="consumerEmail"

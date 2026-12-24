@@ -32,9 +32,9 @@ import {
 import { cn } from '@/lib/utils';
 
 const DENSITY_GRID_CLASSES: Record<CatalogDensity, string> = {
-  2: 'grid-cols-1 gap-x-3 gap-y-10 sm:grid-cols-2 sm:gap-x-5 lg:grid-cols-2',
-  3: 'grid-cols-1 gap-x-3 gap-y-10 sm:grid-cols-2 sm:gap-x-5 lg:grid-cols-3',
-  4: 'grid-cols-1 gap-x-3 gap-y-10 sm:grid-cols-2 sm:gap-x-5 lg:grid-cols-4',
+  2: 'grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 sm:gap-y-10 lg:grid-cols-2',
+  3: 'grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 sm:gap-y-10 lg:grid-cols-3',
+  4: 'grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 sm:gap-y-10 lg:grid-cols-4',
 };
 
 export interface CatalogCollectionItem {
@@ -64,6 +64,8 @@ interface CatalogCollectionProps {
 }
 
 const SPARSE_ITEM_COUNT = 2;
+
+const SPARSE_CARD_SIZES = '(max-width: 640px) 100vw, 336px';
 
 const EAGER_CARD_COUNT = 3;
 
@@ -340,7 +342,8 @@ export default function CatalogCollection({
                 key={product.id}
                 product={product}
                 categorySlug={categorySlug}
-                sizes={cardSizes}
+                size={isSparse ? 'default' : 'grid'}
+                sizes={isSparse ? SPARSE_CARD_SIZES : cardSizes}
                 preload={index === 0}
                 loading={index > 0 && index < EAGER_CARD_COUNT ? 'eager' : undefined}
               />

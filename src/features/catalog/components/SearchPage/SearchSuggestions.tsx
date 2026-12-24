@@ -16,14 +16,19 @@ export default function SearchSuggestions({ items }: SearchSuggestionsProps): Re
       <div className="mx-auto max-w-[110rem] pt-10 sm:pt-12">
         <h2
           id="buscar-sugeridos"
-          className="font-heading text-[28px] leading-[1.25] text-(--color-dark) sm:text-[32px] lg:text-[40px]"
+          className="font-heading text-[28px] leading-[1.25] text-(--color-primary) sm:text-[32px] lg:text-[40px]"
         >
           También te puede gustar
         </h2>
         <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 sm:gap-x-6 lg:grid-cols-4">
           {items.map(({ product, categorySlug }) => (
             <li key={product.id} className="min-w-0">
-              <CatalogCollectionCard product={product} categorySlug={categorySlug} />
+              <CatalogCollectionCard
+                product={product}
+                categorySlug={categorySlug}
+                size="grid"
+                sizes="(max-width: 1024px) 50vw, 25vw"
+              />
             </li>
           ))}
         </ul>

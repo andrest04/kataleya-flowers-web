@@ -98,3 +98,19 @@ Each implementation task is delegated direct (one Sonnet writer via workflow; 2+
 ## Next step
 
 Owner decisions above (fallback testimonials first), a manual mobile and keyboard pass, Playwright `phase1-verify`, then choose the PR slicing strategy.
+
+## Second pass (2026-12-24)
+
+Refinement only, on the owner's request. Commits: `bf56edf`, `7816bbd`, `ad5b25c`.
+
+- [x] S1 Footer: four aligned columns from `xl`, two below; "Negocio" no longer falls under "Catálogo".
+- [x] S2 Catalog, category and search grids use two columns on mobile (`/catalogo` at 390px: about 20,000px to 8,004px tall). Grids of 1 or 2 products keep one column. `catalogCardSizes` updated test-first.
+- [x] S3 Category pills respect the page gutter and scroll the active category into view.
+- [x] S4 Product "También te puede gustar" cards and landing promo banners align with their page gutter.
+- [x] S5 Hours use non-breaking spaces and the value band title goes through `formatHours`; new `formatPhone` (both test-first).
+- [x] S6 Search: smaller gap above results, headings in the brand red.
+- [x] S7 Libro de Reclamaciones: "Correo" label, grouped phone number, no floating WhatsApp button over the fields.
+
+Checks: strict lint, 952 unit tests, design detector and `phase1-verify` pass. Nine specs in `buscar`, `catalog-filters`, `category-page` and `contact-section` fail identically without these changes (outdated selectors and copy). `complaints.spec.ts` not run: it was excluded to avoid submitting forms.
+
+Owner decisions: the published testimonials match the invented `FALLBACK_TESTIMONIALS`; the "Reclamos y garantía" tile has a nearly blank photo; "Conoce la historia" links to the band that contains it.

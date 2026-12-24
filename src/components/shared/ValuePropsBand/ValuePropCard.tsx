@@ -49,7 +49,7 @@ export default function ValuePropCard({
     <div className="flex flex-col items-center gap-4 border-t border-(--color-primary) px-6 py-16 text-center first:border-t-0 md:border-t-0 md:border-l md:py-28 md:first:border-l-0">
       <Icon size={48} strokeWidth={1} aria-hidden="true" className="text-(--color-dark)" />
 
-      <h2 className="font-heading text-2xl">{title}</h2>
+      <h2 className="font-heading text-2xl text-balance">{formatHours(title)}</h2>
 
       <p className="max-w-xs font-body text-sm leading-relaxed opacity-80">{formatHours(description)}</p>
 

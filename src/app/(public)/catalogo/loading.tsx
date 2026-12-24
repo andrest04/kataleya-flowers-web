@@ -35,7 +35,7 @@ export default function Loading() {
           <Skeleton className="h-11 w-44" />
         </div>
 
-        <div className="grid grid-cols-1 gap-x-3 gap-y-10 sm:grid-cols-2 sm:gap-x-5 lg:grid-cols-3">
+        <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 sm:gap-y-10 lg:grid-cols-3">
           {Array.from({ length: 6 }, (_, index) => (
             <ProductSkeleton key={index} />
           ))}

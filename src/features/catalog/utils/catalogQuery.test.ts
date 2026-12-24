@@ -123,7 +123,7 @@ describe('catalogCardSizes', () => {
     [4, '25vw'],
   ] as const)('uses %s columns on desktop as %s', (density, desktop) => {
     expect(catalogCardSizes(density)).toBe(
-      `(max-width: 640px) 100vw, (max-width: 1024px) 50vw, ${desktop}`,
+      `(max-width: 1024px) 50vw, ${desktop}`,
     );
   });
 });
