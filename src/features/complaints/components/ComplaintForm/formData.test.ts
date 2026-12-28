@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { errorSummary, fieldErrorsFromIssues, formDataToComplaint } from './formData';
+import { errorSummary, fieldErrorsFromIssues, formDataToComplaint, rejectedSubmitState } from './formData';
 
 function filledForm(overrides: Record<string, string> = {}): FormData {
   const formData = new FormData();
@@ -89,5 +89,19 @@ describe('errorSummary', () => {
 
   it('falls back to the server message without field errors', () => {
     expect(errorSummary({}, 'Demasiados intentos.')).toBe('Demasiados intentos.');
+  });
+});
+
+describe('rejectedSubmitState', () => {
+  it('keeps the typed values and does not claim the sheet was not registered', () => {
+    const values = formDataToComplaint(filledForm(), { isMinor: true, complaintType: 'QUEJA' });
+    const state = rejectedSubmitState(2, values);
+
+    expect(state.attempt).toBe(3);
+    expect(state.values).toBe(values);
+    expect(state.fieldErrors).toEqual({});
+    expect(state.error).toContain('Lo que escribiste sigue aquí');
+    expect(state.error).toContain('Revisa tu correo antes de volver a enviar');
+    expect(state.error).not.toMatch(/no (se )?(ha )?registr/i);
   });
 });

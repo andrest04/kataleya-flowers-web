@@ -11,7 +11,12 @@ import type { ComplaintFormData } from '../../schemas/complaint';
 import type { ComplaintType } from '../../types';
 import ConsumerFields from './ConsumerFields';
 import DetailFields from './DetailFields';
-import { errorSummary, fieldErrorsFromIssues, formDataToComplaint } from './formData';
+import {
+  errorSummary,
+  fieldErrorsFromIssues,
+  formDataToComplaint,
+  rejectedSubmitState,
+} from './formData';
 import ItemFields from './ItemFields';
 import SubmitState from './SubmitState';
 
@@ -54,7 +59,12 @@ export default function ComplaintForm({ provider }: { provider: ComplaintProvide
   const [state, formAction, isPending] = useActionState<FormState, FormData>(
     async (prev, formData) => {
       const data = formDataToComplaint(formData, { isMinor, complaintType });
-      const result = await submitComplaint(data);
+      let result: Awaited<ReturnType<typeof submitComplaint>>;
+      try {
+        result = await submitComplaint(data);
+      } catch {
+        return rejectedSubmitState(prev.attempt, data);
+      }
 
       if (result.success) {
         return {
@@ -83,7 +93,10 @@ export default function ComplaintForm({ provider }: { provider: ComplaintProvide
   useEffect(() => {
     if (!state.error) return;
     const firstInvalid = formRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]');
-    if (!firstInvalid) return;
+    if (!firstInvalid) {
+      formRef.current?.querySelector('[role="alert"]')?.scrollIntoView({ block: 'center' });
+      return;
+    }
     firstInvalid.focus({ preventScroll: true });
     firstInvalid.scrollIntoView({ block: 'center' });
   }, [state]);
