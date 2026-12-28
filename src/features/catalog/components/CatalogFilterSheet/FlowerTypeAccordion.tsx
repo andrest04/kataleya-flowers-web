@@ -1,6 +1,7 @@
 'use client';
 
 import AccordionSection from './AccordionSection';
+import OptionGroup from './OptionGroup';
 import OptionTile from './OptionTile';
 
 export default function FlowerTypeAccordion({
@@ -17,7 +18,7 @@ export default function FlowerTypeAccordion({
   if (flowerTypes.length === 0) return null;
   return (
     <AccordionSection title="Tipo de flor">
-      <div className="grid grid-cols-3 gap-2">
+      <OptionGroup legend="Tipo de flor">
         {flowerTypes.map((flowerType) => {
           const selected = selectedTypes.has(flowerType);
           const disabled = !selected && !availableFlowerTypes.has(flowerType);
@@ -37,7 +38,7 @@ export default function FlowerTypeAccordion({
             </OptionTile>
           );
         })}
-      </div>
+      </OptionGroup>
     </AccordionSection>
   );
 }

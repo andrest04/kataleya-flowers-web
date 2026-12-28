@@ -3,6 +3,7 @@
 import { SlidersHorizontal, X } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
+import Button from '@/components/ui/Button';
 import {
   Sheet,
   SheetClose,
@@ -12,6 +13,7 @@ import {
   SheetTrigger,
 } from '@/components/ui/primitives/sheet';
 import type { Category } from '@/features/catalog/types';
+import { formatResultCount, formatShowResultsLabel } from '@/features/catalog/utils/resultCount';
 
 import AppliedChipsList from './AppliedChipsList';
 import CategoryAccordion from './CategoryAccordion';
@@ -37,6 +39,7 @@ interface CatalogFilterSheetProps {
   maximumPrice: number;
   sortOption: CatalogSortOption;
   onSortChange: (sort: CatalogSortOption) => void;
+  resultCount: number;
 }
 
 function toggle(values: string[], value: string): string[] {
@@ -68,6 +71,7 @@ export default function CatalogFilterSheet({
   maximumPrice,
   sortOption,
   onSortChange,
+  resultCount,
 }: CatalogFilterSheetProps) {
   const update = <Key extends keyof CatalogFilters>(
     key: Key,
@@ -214,6 +218,15 @@ export default function CatalogFilterSheet({
               No hay opciones disponibles.
             </p>
           )}
+        </div>
+
+        <div className="border-t border-(--color-border) px-7 py-4">
+          <p role="status" className="sr-only">
+            {formatResultCount(resultCount)}
+          </p>
+          <SheetClose asChild>
+            <Button fullWidth>{formatShowResultsLabel(resultCount)}</Button>
+          </SheetClose>
         </div>
       </SheetContent>
     </Sheet>

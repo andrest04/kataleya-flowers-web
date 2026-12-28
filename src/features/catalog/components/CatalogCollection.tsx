@@ -29,6 +29,7 @@ import {
   getEffectivePrice,
   type ProductFilters,
 } from '@/features/catalog/utils/filterProducts';
+import { formatResultCount } from '@/features/catalog/utils/resultCount';
 import { cn } from '@/lib/utils';
 
 const DENSITY_GRID_CLASSES: Record<CatalogDensity, string> = {
@@ -111,7 +112,9 @@ function ResultsSummary({
   chips,
   onClear,
   className,
+  announce = true,
 }: {
+  announce?: boolean;
   countLabel?: string;
   chips: AppliedChip[];
   onClear: () => void;
@@ -122,7 +125,7 @@ function ResultsSummary({
       {countLabel && (
         <p
           className="font-body text-sm font-semibold text-(--color-dark)"
-          aria-live="polite"
+          aria-live={announce ? 'polite' : 'off'}
           aria-atomic="true"
         >
           {countLabel}
@@ -225,22 +228,21 @@ export default function CatalogCollection({
     [items, productFilters],
   );
   const sortedItems = useMemo(() => {
-    const copy = [...filteredItems];
     switch (sortOption) {
       case 'featured':
-        return copy.sort(
+        return filteredItems.toSorted(
           (a, b) => Number(Boolean(b.product.isFeatured)) - Number(Boolean(a.product.isFeatured)),
         );
       case 'price-asc':
-        return copy.sort(
+        return filteredItems.toSorted(
           (a, b) => getEffectivePrice(a.product) - getEffectivePrice(b.product),
         );
       case 'price-desc':
-        return copy.sort(
+        return filteredItems.toSorted(
           (a, b) => getEffectivePrice(b.product) - getEffectivePrice(a.product),
         );
       case 'name-asc':
-        return copy.sort((a, b) => a.product.name.localeCompare(b.product.name, 'es-PE'));
+        return filteredItems.toSorted((a, b) => a.product.name.localeCompare(b.product.name, 'es-PE'));
     }
   }, [filteredItems, sortOption]);
 
@@ -250,7 +252,7 @@ export default function CatalogCollection({
   const updateSort = (next: CatalogSortOption) => commitQuery({ ...query, sort: next });
   const cardSizes = catalogCardSizes(density);
   const isSparse = sortedItems.length > 0 && sortedItems.length <= SPARSE_ITEM_COUNT;
-  const countLabel = `${sortedItems.length} ${sortedItems.length === 1 ? 'arreglo' : 'arreglos'}`;
+  const countLabel = formatResultCount(sortedItems.length);
   const appliedChips = [
     ...filters.category.map((slug) => ({
       key: `category-${slug}`,
@@ -281,7 +283,7 @@ export default function CatalogCollection({
         aria-label="Opciones del catálogo"
         className={cn(
           'sticky z-50 mt-4 mb-6 ml-[calc(50%-50vw)] flex min-h-20 w-screen items-stretch border-y border-(--color-primary) bg-(--color-cream) transition-[top] duration-300 ease-out',
-          isHeaderHidden ? 'top-0' : 'top-[calc(6.5rem-1px)]',
+          isHeaderHidden ? 'top-0' : 'top-[calc(var(--navbar-height)-1px)]',
         )}
       >
         <div className="flex min-w-0 flex-1 items-stretch sm:w-auto sm:flex-none sm:shrink-0 sm:border-r sm:border-(--color-primary)">
@@ -299,6 +301,7 @@ export default function CatalogCollection({
             maximumPrice={maximumPrice}
             sortOption={sortOption}
             onSortChange={updateSort}
+            resultCount={sortedItems.length}
           />
         </div>
         <p className="flex shrink-0 items-center border-l border-(--color-primary) px-4 font-body text-sm font-semibold text-(--color-dark) sm:hidden">
@@ -306,6 +309,7 @@ export default function CatalogCollection({
         </p>
         <div className="hidden min-w-0 flex-1 items-center px-6 py-2 sm:flex">
           <ResultsSummary
+            announce={!sheetOpen}
             countLabel={countLabel}
             chips={appliedChips}
             onClear={clearFilters}

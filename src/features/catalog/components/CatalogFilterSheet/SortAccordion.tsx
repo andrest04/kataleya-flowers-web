@@ -3,6 +3,7 @@
 import type { Ref } from 'react';
 
 import AccordionSection from './AccordionSection';
+import OptionGroup from './OptionGroup';
 import OptionTile from './OptionTile';
 import type { CatalogSortOption } from './types';
 
@@ -24,7 +25,7 @@ export default function SortAccordion({
 }) {
   return (
     <AccordionSection ref={sectionRef} title="Ordenar por:" subtitle={SORT_LABELS[sortOption]}>
-      <div className="grid grid-cols-3 gap-2">
+      <OptionGroup legend="Ordenar por">
         {(Object.keys(SORT_LABELS) as CatalogSortOption[]).map((option) => {
           const selected = sortOption === option;
           return (
@@ -42,7 +43,7 @@ export default function SortAccordion({
             </OptionTile>
           );
         })}
-      </div>
+      </OptionGroup>
     </AccordionSection>
   );
 }

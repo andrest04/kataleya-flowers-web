@@ -1,6 +1,5 @@
 "use client";
 
-import { usePathname, useRouter } from "next/navigation";
 import {
   useEffect,
   useMemo,
@@ -27,11 +26,9 @@ interface ProductPurchasePanelProps {
 const VARIANT_PARAM = "variante";
 export const PAGE_END_ID = "product-page-end";
 
-function subscribeToNothing() {
-  // The variant param is only read once per navigation; nothing to unsubscribe from.
-  return () => {
-    return undefined;
-  };
+function subscribeToLocation(onChange: () => void) {
+  window.addEventListener("popstate", onChange);
+  return () => window.removeEventListener("popstate", onChange);
 }
 
 function getVariantParamSnapshot(): string | null {
@@ -61,43 +58,40 @@ export function ProductPurchasePanel({
   proofLine,
   whatsappProductTemplate,
 }: ProductPurchasePanelProps) {
-  const router = useRouter();
-  const pathname = usePathname();
   const variants = useMemo(
     () => product.priceTable ?? [],
     [product.priceTable],
   );
 
-  // Reads the ?variante= param without branching render on `window`: the
-  // server snapshot always matches the SSR default, so hydration can't
-  // mismatch, and no effect/setState is needed to sync it in afterwards.
   const variantParam = useSyncExternalStore(
-    subscribeToNothing,
+    subscribeToLocation,
     getVariantParamSnapshot,
     getServerVariantParamSnapshot,
   );
-  const [userSelectedLabel, setUserSelectedLabel] = useState<
-    string | undefined
-  >(undefined);
+  const [selection, setSelection] = useState(getServerVariantParamSnapshot);
+  const [seededParam, setSeededParam] = useState(getServerVariantParamSnapshot);
+  if (variantParam !== seededParam) {
+    setSeededParam(variantParam);
+    setSelection(variantParam);
+  }
 
-  const paramLabel =
-    variantParam && variants.some((v) => v.label === variantParam)
-      ? variantParam
-      : undefined;
-  const selectedLabel = userSelectedLabel ?? paramLabel ?? variants[0]?.label;
+  const chosenLabel = variants.some((v) => v.label === selection)
+    ? selection
+    : undefined;
+  const selectedLabel = chosenLabel ?? variants[0]?.label;
 
   const handleSelectVariant = (label: string) => {
-    setUserSelectedLabel(label);
     const params = new URLSearchParams(window.location.search);
     params.set(VARIANT_PARAM, label);
-    router.replace(`${pathname}?${params.toString()}`, { scroll: false });
+    const { pathname, hash } = window.location;
+    window.history.replaceState(null, "", `${pathname}?${params.toString()}${hash}`);
+    setSelection(label);
+    setSeededParam(label);
   };
 
   const selectedVariant = variants.find((v) => v.label === selectedLabel);
   const displayPrice = selectedVariant?.price ?? product.price;
-  const hasChosenVariant =
-    userSelectedLabel !== undefined || paramLabel !== undefined;
-  const showsStartingPrice = variants.length > 0 && !hasChosenVariant;
+  const showsStartingPrice = variants.length > 0 && chosenLabel === undefined;
 
   const baseMessage = interpolateProductMessage(
     whatsappProductTemplate,

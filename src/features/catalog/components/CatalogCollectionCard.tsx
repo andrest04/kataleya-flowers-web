@@ -64,6 +64,7 @@ export default function CatalogCollectionCard({
             alt=""
             fill
             preload={preload}
+            fetchPriority={preload ? 'high' : undefined}
             loading={loading}
             className="object-cover transition-transform duration-500 group-hover:scale-[1.02]"
             sizes={

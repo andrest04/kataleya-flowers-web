@@ -3,6 +3,7 @@
 import type { Category } from '@/features/catalog/types';
 
 import AccordionSection from './AccordionSection';
+import OptionGroup from './OptionGroup';
 import OptionTile from './OptionTile';
 
 export default function CategoryAccordion({
@@ -19,7 +20,7 @@ export default function CategoryAccordion({
   if (categories.length === 0) return null;
   return (
     <AccordionSection title="Categoría">
-      <div className="grid grid-cols-3 gap-2">
+      <OptionGroup legend="Categoría">
         {categories.map((category) => {
           const selected = selectedSlugs.has(category.slug);
           const disabled = !selected && !availableCategorySlugs.has(category.slug);
@@ -39,7 +40,7 @@ export default function CategoryAccordion({
             </OptionTile>
           );
         })}
-      </div>
+      </OptionGroup>
     </AccordionSection>
   );
 }

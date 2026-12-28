@@ -74,7 +74,7 @@ export function ProductGallery({
   }, [allImages.length]);
 
   const overlayButtonStyle: React.CSSProperties = {
-    backgroundColor: 'color-mix(in srgb, var(--color-dark) 50%, transparent)',
+    backgroundColor: 'color-mix(in srgb, var(--color-dark) 70%, transparent)',
     color: 'var(--color-white)',
   };
 
@@ -103,6 +103,7 @@ export function ProductGallery({
                 alt={allAlts[i] ?? name}
                 fill
                 preload={i === 0}
+                fetchPriority={i === 0 ? 'high' : undefined}
                 sizes="(max-width: 1024px) 100vw, 50vw"
                 className="object-cover"
               />
