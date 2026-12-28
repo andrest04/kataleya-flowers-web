@@ -6,6 +6,7 @@ import { useState } from 'react';
 import Button from '@/components/ui/Button';
 import { FormError } from '@/components/ui/FormField';
 import { saveSiteSettings } from '@/features/admin/actions/siteSettings';
+import { guardAction } from '@/features/admin/utils/guardAction';
 import { isDerivedWhatsappCta } from '@/lib/siteSettings';
 
 import SiteSettingsFields from './Fields';
@@ -96,7 +97,7 @@ export default function SiteSettingsForm({ initial }: SiteSettingsFormProps) {
     setFieldErrors({});
     setSaved(false);
     try {
-      const result = await saveSiteSettings(toPayload(draft));
+      const result = await guardAction(() => saveSiteSettings(toPayload(draft)));
       if (!result.success) {
         const nextErrors = fieldErrorsFromIssues(result.issues);
         setFieldErrors(nextErrors);
@@ -125,7 +126,10 @@ export default function SiteSettingsForm({ initial }: SiteSettingsFormProps) {
     <form
       className="space-y-8"
       noValidate
-      onSubmit={(event) => event.preventDefault()}
+      onSubmit={(event) => {
+        event.preventDefault();
+        void handleSave();
+      }}
     >
       <div className="flex flex-wrap items-end justify-between gap-4">
         <p
@@ -137,10 +141,9 @@ export default function SiteSettingsForm({ initial }: SiteSettingsFormProps) {
         </p>
         <div className="flex shrink-0 flex-wrap gap-3">
           <Button
-            type="button"
+            type="submit"
             disabled={!isDirty || isSaving}
             aria-busy={isSaving}
-            onClick={() => void handleSave()}
           >
             {isSaving ? 'Guardando…' : 'Guardar'}
           </Button>

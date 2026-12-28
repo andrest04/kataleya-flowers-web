@@ -31,6 +31,7 @@ export function useTaxonomyManager<TItem extends TaxonomyItem>({
   const [deleting, setDeleting] = useState<string | null>(null);
   const [usageCount, setUsageCount] = useState<number | null>(null);
   const renameInputRef = useRef<HTMLInputElement>(null);
+  const deleteRequestRef = useRef(0);
 
   const [showNewInput, setShowNewInput] = useState(false);
   const [newInput, setNewInput] = useState('');
@@ -81,12 +82,15 @@ export function useTaxonomyManager<TItem extends TaxonomyItem>({
     setDeleting(name);
     setRenaming(null);
     setUsageCount(null);
+    const request = ++deleteRequestRef.current;
     void (async () => {
       try {
         const count = await getUsageCount(name);
-        setUsageCount(count);
+        if (request === deleteRequestRef.current) setUsageCount(count);
       } catch {
-        setUsageCount(0);
+        if (request !== deleteRequestRef.current) return;
+        setDeleting(null);
+        onError('No se pudo comprobar qué productos lo usan. Revisa tu conexión e inténtalo de nuevo.');
       }
     })();
   };
@@ -97,6 +101,7 @@ export function useTaxonomyManager<TItem extends TaxonomyItem>({
   };
 
   const commitDelete = (name: string) => {
+    if (usageCount === null) return;
     startTransition(async () => {
       const result = await onDelete(name);
       if (result.success) {

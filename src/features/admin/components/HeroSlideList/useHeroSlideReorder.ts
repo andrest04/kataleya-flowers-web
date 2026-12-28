@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 
 import { reorderHeroSlides } from '@/features/admin/actions/heroSlides';
+import { guardAction } from '@/features/admin/utils/guardAction';
 import type { HeroSlide } from '@/lib/database/repositories/heroSlides';
 
 export function useHeroSlideReorder(
@@ -17,7 +18,7 @@ export function useHeroSlideReorder(
     applyOrder(orderedIds);
     setIsSaving(true);
     try {
-      const result = await reorderHeroSlides(orderedIds);
+      const result = await guardAction(() => reorderHeroSlides(orderedIds));
 
       if (!result.success) {
         applyOrder(previousIds);

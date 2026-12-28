@@ -3,7 +3,6 @@
 import { Plus, Trash2 } from 'lucide-react';
 
 import Button from '@/components/ui/Button';
-import { FormField } from '@/components/ui/FormField';
 import { Input } from '@/components/ui/Input';
 import type { ProductFormData } from '@/features/admin/types';
 
@@ -28,7 +27,8 @@ export default function ProductFormIncludes({
   removeInclude,
 }: Props) {
   return (
-    <FormField label="¿Qué incluye?">
+    <fieldset className="min-w-0">
+      <legend className="mb-1.5 text-sm leading-none font-medium select-none">¿Qué incluye?</legend>
       <div className="space-y-2">
         {form.includes.map((item, i) => {
           const itemError = fieldErrors[`includes.${String(i)}`];
@@ -41,6 +41,7 @@ export default function ProductFormIncludes({
                   onChange={(e) => updateInclude(i, e.target.value)}
                   placeholder="ej. 24 rosas rojas"
                   style={{ flex: 1 }}
+                  aria-label={`Ítem incluido ${String(i + 1)}`}
                   aria-invalid={Boolean(itemError)}
                   aria-describedby={itemError ? `include-${String(i)}-error` : undefined}
                 />
@@ -49,9 +50,9 @@ export default function ProductFormIncludes({
                   size="sm"
                   onClick={() => removeInclude(i)}
                   className="px-2"
-                  aria-label="Eliminar ítem"
+                  aria-label={`Eliminar ítem ${String(i + 1)}`}
                 >
-                  <Trash2 className="w-4 h-4" />
+                  <Trash2 className="w-4 h-4" aria-hidden="true" />
                 </Button>
               </div>
               <FieldError id={`include-${String(i)}-error`} message={itemError} />
@@ -59,9 +60,9 @@ export default function ProductFormIncludes({
           );
         })}
         <Button variant="ghost" size="sm" onClick={addInclude}>
-          <Plus className="w-4 h-4" /> Agregar ítem
+          <Plus className="w-4 h-4" aria-hidden="true" /> Agregar ítem
         </Button>
       </div>
-    </FormField>
+    </fieldset>
   );
 }

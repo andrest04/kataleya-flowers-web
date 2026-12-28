@@ -1,6 +1,7 @@
 'use client';
 
 import AccordionSection from './AccordionSection';
+import OptionGroup from './OptionGroup';
 import OptionTile from './OptionTile';
 import type { CatalogColorFacet } from './types';
 
@@ -18,7 +19,7 @@ export default function ColorAccordion({
   if (colors.length === 0) return null;
   return (
     <AccordionSection title="Color">
-      <div className="grid grid-cols-3 gap-2">
+      <OptionGroup legend="Color">
         {colors.map((color) => {
           const selected = selectedNames.has(color.name);
           const disabled = !selected && !availableColors.has(color.name);
@@ -45,7 +46,7 @@ export default function ColorAccordion({
             </OptionTile>
           );
         })}
-      </div>
+      </OptionGroup>
     </AccordionSection>
   );
 }

@@ -5,6 +5,7 @@ import { useCallback, useState, useTransition } from 'react';
 
 import { createProduct, updateProduct } from '@/features/admin/actions/products';
 import type { ProductFormData } from '@/features/admin/types';
+import { guardAction } from '@/features/admin/utils/guardAction';
 import { slugify } from '@/features/admin/utils/slugify';
 import type { Product } from '@/lib/database/repositories/products';
 
@@ -250,9 +251,9 @@ export function useProductForm({
         newFlowerTypes: pendingNewTypes,
         newColors: pendingNewColors,
       };
-      const result = product
-        ? await updateProduct(product.id, payload)
-        : await createProduct(payload);
+      const result = await guardAction(() => (product
+        ? updateProduct(product.id, payload)
+        : createProduct(payload)));
 
       if (!result.success) {
         if (result.code === 'VALIDATION' && result.issues) {

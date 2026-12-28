@@ -99,7 +99,7 @@ export function createComplaintsRepository(store: DocumentStore): ComplaintsRepo
   return {
     async list(): Promise<Complaint[]> {
       const docs = await store.listAll<ComplaintDocument>(COLLECTION_ID);
-      return [...docs].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map(toComplaint);
+      return docs.toSorted((a, b) => b.createdAt.localeCompare(a.createdAt)).map(toComplaint);
     },
 
     async findById(id: string): Promise<Complaint | null> {

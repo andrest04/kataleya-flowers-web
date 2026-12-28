@@ -66,6 +66,21 @@
   --sidebar-border: color-mix(in srgb, var(--color-dark) 12%, var(--color-cream));
   --sidebar-ring: #c0392b;
   --container-page: 90rem;
+  --navbar-height: 3.5rem;
+}
+
+:root:has([data-announcement]) {
+  --navbar-height: 5.5rem;
+}
+
+@media (width >= 40rem) {
+  :root {
+    --navbar-height: 4rem;
+  }
+
+  :root:has([data-announcement]) {
+    --navbar-height: 6.5rem;
+  }
 }
 
 @theme inline {

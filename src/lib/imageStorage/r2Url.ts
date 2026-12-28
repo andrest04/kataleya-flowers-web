@@ -1,6 +1,8 @@
 import type { AllowedImageFolder } from './types';
 
 export const R2_IMAGE_WIDTHS = [400, 800, 1600] as const;
+export const IMAGE_SIZES = [32, 48, 64, 96, 128, 256, 384];
+export const IMAGE_DEVICE_SIZES = [...R2_IMAGE_WIDTHS, 640, 1080, 1200, 1920, 2048, 3840].toSorted((a, b) => a - b);
 export const R2_OG_IMAGE = { name: 'og.jpg', width: 1200, height: 630 } as const;
 
 const LARGEST_WIDTH = R2_IMAGE_WIDTHS[R2_IMAGE_WIDTHS.length - 1];

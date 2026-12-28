@@ -14,7 +14,7 @@ function StaleSessionCleanup() {
   const sessionEnded = useSearchParams().get('session') === 'ended';
 
   useEffect(() => {
-    if (sessionEnded) void clearStaleSessionAction();
+    if (sessionEnded) clearStaleSessionAction().catch(() => undefined);
   }, [sessionEnded]);
 
   return null;
@@ -72,6 +72,8 @@ export default function LoginPage() {
       }
       router.push('/admin');
       router.refresh();
+    } catch {
+      setError('No se pudo conectar. Revisa tu conexión e inténtalo de nuevo.');
     } finally {
       setLoading(false);
     }

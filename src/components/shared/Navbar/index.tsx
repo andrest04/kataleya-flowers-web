@@ -69,13 +69,14 @@ export default function Navbar({ settings }: NavbarProps) {
 
   const announcement = visibleAnnouncement(settings);
   const whatsappHref = defaultWhatsappHref(settings);
-  const chromeHeight = announcement ? "h-22 sm:h-26" : "h-14 sm:h-16";
-
   return (
     <>
-      <div className={`sticky top-0 z-[90] ${chromeHeight} pointer-events-none [overflow-anchor:none]`}>
+      <div
+        data-announcement={announcement ? "" : undefined}
+        className="sticky top-0 z-[90] h-(--navbar-height) pointer-events-none [overflow-anchor:none]"
+      >
         <div
-          className={`${chromeHeight} transition-transform duration-300 ease-out motion-reduce:transition-none ${
+          className={`h-(--navbar-height) transition-transform duration-300 ease-out motion-reduce:transition-none ${
             isHeaderHidden ? "pointer-events-none -translate-y-full" : "pointer-events-auto translate-y-0"
           }`}
         >

@@ -11,6 +11,7 @@ import ToggleSwitch from '@/components/ui/ToggleSwitch';
 import { createCategory, updateCategory } from '@/features/admin/actions/categories';
 import ImageUploader from '@/features/admin/components/ImageUploader';
 import type { CategoryFormData } from '@/features/admin/types';
+import { guardAction } from '@/features/admin/utils/guardAction';
 import { slugify } from '@/features/admin/utils/slugify';
 import type { Category } from '@/lib/database/repositories/categories';
 
@@ -61,9 +62,9 @@ export default function CategoryForm({ category }: CategoryFormProps) {
         isFeatured: formData.get('isFeatured') === 'on',
       };
 
-      const result = category
-        ? await updateCategory(category.id, data)
-        : await createCategory(data);
+      const result = await guardAction(() => (category
+        ? updateCategory(category.id, data)
+        : createCategory(data)));
 
       if (!result.success) {
         return {

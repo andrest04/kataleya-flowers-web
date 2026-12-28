@@ -10,6 +10,7 @@ import DragHandle from '@/components/ui/SortableList/DragHandle';
 import SortableItem from '@/components/ui/SortableList/SortableItem';
 import ToggleSwitch from '@/components/ui/ToggleSwitch';
 import { deletePromoPreset, togglePromoPresetStatus } from '@/features/admin/actions/promoBanners';
+import { guardAction } from '@/features/admin/utils/guardAction';
 import type { PromoBanner } from '@/lib/database/repositories/promoBanners';
 import { promoPresetKey } from '@/lib/promoPresetKey';
 import { isPublished } from '@/lib/publishing';
@@ -74,7 +75,7 @@ export default function PromoBannerList({
         ? { ...banner, isActive: promoPresetKey(banner) === key }
         : promoPresetKey(banner) === key ? { ...banner, isActive: false } : banner
     )));
-    const result = await togglePromoPresetStatus(key, isActive);
+    const result = await guardAction(() => togglePromoPresetStatus(key, isActive));
     if (!result.success) {
       setItems(previous);
       toast.error(`No se pudo cambiar el estado: ${result.error ?? 'Error desconocido'}`);
@@ -85,7 +86,7 @@ export default function PromoBannerList({
     if (!pendingDelete) return;
     setIsDeleting(true);
     try {
-      const result = await deletePromoPreset(pendingDelete.key);
+      const result = await guardAction(() => deletePromoPreset(pendingDelete.key));
       if (!result.success) {
         toast.error(`No se pudo eliminar: ${result.error ?? 'Error desconocido'}`);
         return;

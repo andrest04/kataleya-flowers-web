@@ -31,6 +31,7 @@ export default function TaxonomyRenameInput({
         aria-label={`Renombrar ${originalName}`}
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={(e) => {
+          if (e.nativeEvent.isComposing) return;
           if (e.key === 'Enter') {
             e.preventDefault();
             onCommit(originalName);
@@ -52,7 +53,7 @@ export default function TaxonomyRenameInput({
         style={{ color: 'var(--color-muted)' }}
         aria-label="Cancelar"
       >
-        <X className="w-3.5 h-3.5" />
+        <X className="w-3.5 h-3.5" aria-hidden="true" />
       </button>
     </div>
   );

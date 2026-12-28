@@ -47,6 +47,7 @@ export default function TaxonomyAddInput({
         aria-label={ariaLabel}
         onChange={(e) => onChange(e.target.value)}
         onKeyDown={(e) => {
+          if (e.nativeEvent.isComposing) return;
           if (e.key === 'Enter') {
             e.preventDefault();
             onCommit();
@@ -77,7 +78,7 @@ export default function TaxonomyAddInput({
         style={{ color: 'var(--color-muted)' }}
         aria-label="Cancelar"
       >
-        <X className="w-4 h-4" />
+        <X className="w-4 h-4" aria-hidden="true" />
       </button>
     </div>
   );

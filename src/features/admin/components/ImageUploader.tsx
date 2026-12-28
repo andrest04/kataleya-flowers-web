@@ -108,7 +108,7 @@ export default function ImageUploader(props: ImageUploaderProps) {
               <button
                 type="button"
                 onClick={() => removeImage(i)}
-                className="absolute top-1 right-1 w-5 h-5 rounded-full flex items-center justify-center text-xs font-bold opacity-0 group-hover:opacity-100 transition-opacity"
+                className="absolute top-1 right-1 w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold transition-opacity [@media(hover:hover)]:opacity-0 group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary) focus-visible:ring-2 focus-visible:ring-(--color-cream)"
                 style={{
                   background: 'var(--color-primary)',
                   color: 'var(--color-cream)',
@@ -148,6 +148,7 @@ export default function ImageUploader(props: ImageUploaderProps) {
               strokeWidth="1.5"
               strokeLinecap="round"
               strokeLinejoin="round"
+              aria-hidden="true"
             >
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
               <polyline points="17 8 12 3 7 8" />
@@ -176,9 +177,18 @@ export default function ImageUploader(props: ImageUploaderProps) {
         className="hidden"
       />
 
+      <p role="status" className="sr-only">
+        {isUploading ? 'Subiendo imagen…' : ''}
+      </p>
+
       {isUploading && (
         <div className="mt-3">
           <div
+            role="progressbar"
+            aria-label="Progreso de la subida"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={progress}
             className="h-2 rounded-full overflow-hidden"
             style={{ background: 'var(--color-surface)' }}
           >
@@ -211,6 +221,7 @@ export default function ImageUploader(props: ImageUploaderProps) {
 
       {error && (
         <p
+          role="alert"
           className="mt-2 text-sm"
           style={{ color: 'var(--color-primary)' }}
         >

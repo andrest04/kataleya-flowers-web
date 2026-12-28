@@ -18,6 +18,7 @@ import DragHandle from '@/components/ui/SortableList/DragHandle';
 import SortableItem from '@/components/ui/SortableList/SortableItem';
 import ToggleSwitch from '@/components/ui/ToggleSwitch';
 import { deleteValueProp, toggleValuePropStatus } from '@/features/admin/actions/valueProps';
+import { guardAction } from '@/features/admin/utils/guardAction';
 import {
   HOME_VALUE_PROP_LIMIT,
   HOME_VALUE_PROP_LIMIT_COPY,
@@ -75,7 +76,7 @@ export default function ValuePropList({
     setItems(
       rows.map((item) => (item.id === id ? { ...item, isActive } : item)),
     );
-    const result = await toggleValuePropStatus(id, isActive);
+    const result = await guardAction(() => toggleValuePropStatus(id, isActive));
     if (!result.success) {
       setItems(previous);
       toast.error(`No se pudo cambiar el estado: ${result.error ?? 'Error desconocido'}`);
@@ -86,7 +87,7 @@ export default function ValuePropList({
     if (togglingId) return;
     setTogglingId(id);
     try {
-      const result = await toggleValuePropStatus(id, isActive);
+      const result = await guardAction(() => toggleValuePropStatus(id, isActive));
       if (!result.success) {
         toast.error(`No se pudo cambiar el estado: ${result.error ?? 'Error desconocido'}`);
         return;
@@ -101,7 +102,7 @@ export default function ValuePropList({
     if (!pendingDelete) return;
     setIsDeleting(true);
     try {
-      const result = await deleteValueProp(pendingDelete.id);
+      const result = await guardAction(() => deleteValueProp(pendingDelete.id));
       if (!result.success) {
         toast.error(`No se pudo eliminar: ${result.error ?? 'Error desconocido'}`);
         return;

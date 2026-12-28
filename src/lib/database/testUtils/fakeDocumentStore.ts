@@ -72,7 +72,7 @@ class InMemoryDocumentStore implements FakeDocumentStore {
 
     if (query?.orderBy) {
       const { field, direction } = query.orderBy;
-      docs = [...docs].sort((a, b) =>
+      docs = docs.toSorted((a, b) =>
         direction === 'desc' ? compareByField(b, a, field) : compareByField(a, b, field),
       );
     }

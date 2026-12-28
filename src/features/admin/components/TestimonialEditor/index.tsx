@@ -6,6 +6,7 @@ import { type ReactNode, useState } from 'react';
 import Button from '@/components/ui/Button';
 import { FormError } from '@/components/ui/FormField';
 import { createTestimonial, updateTestimonial } from '@/features/admin/actions/testimonials';
+import { guardAction } from '@/features/admin/utils/guardAction';
 
 import TestimonialFields from './Fields';
 import { type FieldErrors, fieldErrorsFromIssues, messageFromFailure } from './formErrors';
@@ -75,9 +76,9 @@ export default function TestimonialEditor({
       const payload = fromFallbackId
         ? { ...toPayload(draft), fromFallbackId }
         : toPayload(draft);
-      const result = testimonialId
-        ? await updateTestimonial(testimonialId, toPayload(draft))
-        : await createTestimonial(payload);
+      const result = await guardAction(() => (testimonialId
+        ? updateTestimonial(testimonialId, toPayload(draft))
+        : createTestimonial(payload)));
       if (!result.success) {
         setFieldErrors(fieldErrorsFromIssues(result.issues));
         setError(messageFromFailure(result));

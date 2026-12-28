@@ -49,3 +49,13 @@ export function errorSummary(fieldErrors: Record<string, string>, fallback: stri
   if (count === 0) return fallback;
   return count === 1 ? 'Revisa el campo marcado.' : `Revisa los ${count} campos marcados.`;
 }
+
+export function rejectedSubmitState(previousAttempt: number, values: ComplaintFormData) {
+  return {
+    attempt: previousAttempt + 1,
+    error:
+      'Se cortó la conexión y no pudimos confirmar el envío. Lo que escribiste sigue aquí. Revisa tu correo antes de volver a enviar: puede que la hoja ya esté registrada.',
+    fieldErrors: {},
+    values,
+  };
+}

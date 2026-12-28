@@ -11,6 +11,7 @@ import { createHeroSlide, updateHeroSlide } from '@/features/admin/actions/heroS
 import CoverDialog from '@/features/admin/components/CoverEditor/CoverDialog';
 import { HERO_COVER_CROP } from '@/features/admin/components/CoverEditor/profile';
 import { useImageUpload } from '@/features/admin/hooks/useImageUpload';
+import { guardAction } from '@/features/admin/utils/guardAction';
 import type { HeroCtaType } from '@/lib/database/repositories/heroSlides';
 
 import Canvas from './Canvas';
@@ -79,9 +80,9 @@ export default function HeroCanvasEditor({
         startsAt: draft.startsAt,
         title: draft.title,
       };
-      const result = slideId
-        ? await updateHeroSlide(slideId, payload)
-        : await createHeroSlide(payload);
+      const result = await guardAction(() => (slideId
+        ? updateHeroSlide(slideId, payload)
+        : createHeroSlide(payload)));
       if (!result.success) {
         setError(result.error ?? 'No se pudo guardar el hero.');
         return;

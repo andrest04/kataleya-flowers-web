@@ -337,8 +337,7 @@ export function createProductsRepository(store: DocumentStore): ProductsReposito
       const categorySlugById = new Map(activeCategories.map((category) => [category.id, category.slug]));
 
       return products
-        .slice()
-        .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
+        .toSorted((a, b) => b.updatedAt.localeCompare(a.updatedAt))
         .flatMap((product): SitemapProductRow[] => {
           const categorySlug = categorySlugById.get(product.category_id);
           return categorySlug
