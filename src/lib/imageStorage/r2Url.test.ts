@@ -1,6 +1,12 @@
 import { describe, expect, it } from 'vitest';
 
-import { openGraphImage, parseR2ImageUrl, r2VariantUrl } from './r2Url';
+import {
+  IMAGE_DEVICE_SIZES,
+  IMAGE_SIZES,
+  openGraphImage,
+  parseR2ImageUrl,
+  r2VariantUrl,
+} from './r2Url';
 
 const URL_1600 = 'https://img.example.com/productos/abc-123/1600.webp';
 
@@ -34,6 +40,32 @@ describe('r2VariantUrl', () => {
 
   it('returns other URLs unchanged', () => {
     expect(r2VariantUrl('/images/a.jpg', 400)).toBe('/images/a.jpg');
+  });
+});
+
+describe('configured image widths', () => {
+  const widths = [...IMAGE_SIZES, ...IMAGE_DEVICE_SIZES].toSorted((a, b) => a - b);
+  const download = (needed: number) =>
+    r2VariantUrl(URL_1600, widths.find((width) => width >= needed) ?? widths[widths.length - 1]);
+
+  it.each([
+    [40, 400],
+    [96, 400],
+    [390, 400],
+    [400, 400],
+    [401, 800],
+    [780, 800],
+    [800, 800],
+    [801, 1600],
+    [1170, 1600],
+  ])('downloads for %i needed pixels the %i px file', (needed, stored) => {
+    expect(download(needed)).toBe(`https://img.example.com/productos/abc-123/${stored}.webp`);
+  });
+
+  it('keeps image sizes below device sizes and covers large local assets', () => {
+    expect(Math.max(...IMAGE_SIZES)).toBeLessThan(Math.min(...IMAGE_DEVICE_SIZES));
+    expect(IMAGE_DEVICE_SIZES).toContain(1920);
+    expect(IMAGE_SIZES).toEqual(expect.arrayContaining([48, 96]));
   });
 });
 
