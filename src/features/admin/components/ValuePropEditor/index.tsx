@@ -6,6 +6,7 @@ import { type ReactNode, useState } from 'react';
 import Button from '@/components/ui/Button';
 import { FormError } from '@/components/ui/FormField';
 import { createValueProp, updateValueProp } from '@/features/admin/actions/valueProps';
+import { guardAction } from '@/features/admin/utils/guardAction';
 
 import ValuePropFields from './Fields';
 import { type FieldErrors, fieldErrorsFromIssues, messageFromFailure } from './formErrors';
@@ -76,9 +77,9 @@ export default function ValuePropEditor({
       const payload = fromFallbackId
         ? { ...toPayload(draft), fromFallbackId }
         : toPayload(draft);
-      const result = valuePropId
-        ? await updateValueProp(valuePropId, toPayload(draft))
-        : await createValueProp(payload);
+      const result = await guardAction(() => (valuePropId
+        ? updateValueProp(valuePropId, toPayload(draft))
+        : createValueProp(payload)));
       if (!result.success) {
         setFieldErrors(fieldErrorsFromIssues(result.issues));
         setError(messageFromFailure(result));

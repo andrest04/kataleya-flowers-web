@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 
 import { reorderCategories } from '@/features/admin/actions/categories';
+import { guardAction } from '@/features/admin/utils/guardAction';
 import type { Category } from '@/lib/database/repositories/categories';
 
 export function useCategoryReorder(
@@ -17,7 +18,7 @@ export function useCategoryReorder(
     applyOrder(orderedIds);
     setIsSaving(true);
     try {
-      const result = await reorderCategories(orderedIds);
+      const result = await guardAction(() => reorderCategories(orderedIds));
 
       if (!result.success) {
         applyOrder(previousIds);

@@ -1,6 +1,7 @@
 'use client';
 
 import { deleteProductColor, renameProductColor } from '@/features/admin/actions/productColors';
+import { guardAction } from '@/features/admin/utils/guardAction';
 
 import TaxonomyManager, { type TaxonomyActionResult } from './TaxonomyManager';
 import { DEFAULT_NEW_COLOR_HEX } from './validation';
@@ -76,12 +77,12 @@ export default function ColorManager({
         onAddPending({ name, hex: extra.hex || DEFAULT_NEW_COLOR_HEX })
       }
       onRename={async (oldName, newName): Promise<TaxonomyActionResult> => {
-        const r = await renameProductColor(oldName, newName);
+        const r = await guardAction(() => renameProductColor(oldName, newName));
         return r.success ? { success: true } : { success: false, error: r.error };
       }}
       onItemRenamedInForm={onItemRenamedInForm}
       onDelete={async (name): Promise<TaxonomyActionResult> => {
-        const r = await deleteProductColor(name);
+        const r = await guardAction(() => deleteProductColor(name));
         return r.success ? { success: true } : { success: false, error: r.error };
       }}
       onItemRemovedFromForm={onItemRemovedFromForm}
@@ -97,16 +98,15 @@ export default function ColorManager({
       }
       renderExtraInput={(extra, setExtra) => (
         <label
-          className="w-7 h-7 rounded-full border cursor-pointer block shrink-0 overflow-hidden relative"
+          className="w-7 h-7 rounded-full border cursor-pointer block shrink-0 overflow-hidden relative has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-(--color-primary)"
           style={{
             borderColor: 'var(--color-border)',
             background: extra.hex || DEFAULT_NEW_COLOR_HEX,
           }}
-          title="Elegir color"
         >
-          <span className="sr-only">Elegir color</span>
           <input
             type="color"
+            aria-label="Elegir color"
             value={extra.hex || DEFAULT_NEW_COLOR_HEX}
             onChange={(e) => setExtra({ hex: e.target.value })}
             className="opacity-0 w-0 h-0 absolute"

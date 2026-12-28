@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 
 import { reorderValueProps } from '@/features/admin/actions/valueProps';
+import { guardAction } from '@/features/admin/utils/guardAction';
 import type { ValueProp } from '@/lib/database/repositories/valueProps';
 
 export function useValuePropReorder(
@@ -17,7 +18,7 @@ export function useValuePropReorder(
     applyOrder(orderedIds);
     setIsSaving(true);
     try {
-      const result = await reorderValueProps(orderedIds);
+      const result = await guardAction(() => reorderValueProps(orderedIds));
 
       if (!result.success) {
         applyOrder(previousIds);

@@ -11,6 +11,7 @@ import DragHandle from '@/components/ui/SortableList/DragHandle';
 import SortableItem from '@/components/ui/SortableList/SortableItem';
 import ToggleSwitch from '@/components/ui/ToggleSwitch';
 import { deleteHeroSlide, toggleHeroSlideStatus } from '@/features/admin/actions/heroSlides';
+import { guardAction } from '@/features/admin/utils/guardAction';
 import type { HeroSlide } from '@/lib/database/repositories/heroSlides';
 import { isPublished } from '@/lib/publishing';
 
@@ -47,7 +48,7 @@ export default function HeroSlideList({ slides: initialSlides }: HeroSlideListPr
         ? { ...slide, isActive: slide.id === id }
         : slide.id === id ? { ...slide, isActive: false } : slide
     )));
-    const result = await toggleHeroSlideStatus(id, isActive);
+    const result = await guardAction(() => toggleHeroSlideStatus(id, isActive));
     if (!result.success) {
       setItems(previous);
       toast.error(`No se pudo cambiar el estado: ${result.error ?? 'Error desconocido'}`);
@@ -59,7 +60,7 @@ export default function HeroSlideList({ slides: initialSlides }: HeroSlideListPr
     if (!pendingDelete) return;
     setIsDeleting(true);
     try {
-      const result = await deleteHeroSlide(pendingDelete.id);
+      const result = await guardAction(() => deleteHeroSlide(pendingDelete.id));
       if (!result.success) {
         toast.error(`No se pudo eliminar: ${result.error ?? 'Error desconocido'}`);
         return;

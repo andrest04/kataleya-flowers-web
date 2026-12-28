@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 
 import { reorderPromoPresets } from '@/features/admin/actions/promoBanners';
+import { guardAction } from '@/features/admin/utils/guardAction';
 
 export function usePromoBannerReorder(
   keys: string[],
@@ -16,7 +17,7 @@ export function usePromoBannerReorder(
     applyOrder(orderedIds);
     setIsSaving(true);
     try {
-      const result = await reorderPromoPresets(orderedIds);
+      const result = await guardAction(() => reorderPromoPresets(orderedIds));
 
       if (!result.success) {
         applyOrder(previousIds);

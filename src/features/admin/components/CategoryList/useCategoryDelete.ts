@@ -7,6 +7,7 @@ import {
   deleteCategory,
   getCategoryProductCount,
 } from '@/features/admin/actions/categories';
+import { guardAction } from '@/features/admin/utils/guardAction';
 
 export type DeleteMode = 'reassign' | 'cascade';
 
@@ -51,8 +52,11 @@ export function useCategoryDelete({
   }
 
   async function requestDelete(id: string, name: string): Promise<void> {
-    const result = await getCategoryProductCount(id);
-    if ('success' in result && result.success === false) {
+    const result = await guardAction(
+      () => getCategoryProductCount(id),
+      'Revisa tu conexión e inténtalo de nuevo.',
+    );
+    if ('success' in result) {
       toast.error(`No se pudo verificar productos: ${result.error}`);
       return;
     }
@@ -65,11 +69,11 @@ export function useCategoryDelete({
   async function executeDelete(mode: DeleteMode) {
     if (!deleteTarget) return;
     setDeletingId(deleteTarget.id);
-    const result = await deleteCategory(
+    const result = await guardAction(() => deleteCategory(
       deleteTarget.id,
       mode,
       mode === 'reassign' && deleteTarget.productCount > 0 ? reassignTo : undefined,
-    );
+    ));
     if (!result.success) {
       toast.error(`Error al eliminar: ${result.error ?? 'Error desconocido'}`);
     } else {

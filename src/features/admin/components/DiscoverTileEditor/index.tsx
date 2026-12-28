@@ -6,6 +6,7 @@ import { type ReactNode, useState } from 'react';
 import Button from '@/components/ui/Button';
 import { FormError } from '@/components/ui/FormField';
 import { createDiscoverTile, updateDiscoverTile } from '@/features/admin/actions/discoverTiles';
+import { guardAction } from '@/features/admin/utils/guardAction';
 
 import DiscoverTileFields from './Fields';
 import { type FieldErrors, fieldErrorsFromIssues, messageFromFailure } from './formErrors';
@@ -75,9 +76,9 @@ export default function DiscoverTileEditor({
       const payload = fromFallbackId
         ? { ...toPayload(draft), fromFallbackId }
         : toPayload(draft);
-      const result = tileId
-        ? await updateDiscoverTile(tileId, toPayload(draft))
-        : await createDiscoverTile(payload);
+      const result = await guardAction(() => (tileId
+        ? updateDiscoverTile(tileId, toPayload(draft))
+        : createDiscoverTile(payload)));
       if (!result.success) {
         setFieldErrors(fieldErrorsFromIssues(result.issues));
         setError(messageFromFailure(result));

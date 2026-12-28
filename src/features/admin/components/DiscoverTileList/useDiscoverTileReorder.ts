@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 
 import { reorderDiscoverTiles } from '@/features/admin/actions/discoverTiles';
+import { guardAction } from '@/features/admin/utils/guardAction';
 import type { DiscoverTile } from '@/lib/database/repositories/discoverTiles';
 
 export function useDiscoverTileReorder(
@@ -17,7 +18,7 @@ export function useDiscoverTileReorder(
     applyOrder(orderedIds);
     setIsSaving(true);
     try {
-      const result = await reorderDiscoverTiles(orderedIds);
+      const result = await guardAction(() => reorderDiscoverTiles(orderedIds));
 
       if (!result.success) {
         applyOrder(previousIds);

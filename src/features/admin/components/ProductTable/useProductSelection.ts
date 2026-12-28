@@ -6,6 +6,7 @@ import { toast } from 'sonner';
 
 import { bulkDeleteProducts, bulkSetProductStatus } from '@/features/admin/actions/products';
 import type { AdminProductListRow } from '@/features/admin/queries/products';
+import { guardAction } from '@/features/admin/utils/guardAction';
 
 export function useProductSelection(products: AdminProductListRow[]) {
   const router = useRouter();
@@ -47,7 +48,7 @@ export function useProductSelection(products: AdminProductListRow[]) {
 
   async function setStatus(isActive: boolean) {
     const count = selectedIds.length;
-    const result = await bulkSetProductStatus(selectedIds, isActive);
+    const result = await guardAction(() => bulkSetProductStatus(selectedIds, isActive));
     finish(
       result,
       `${count} producto${count !== 1 ? 's' : ''} ${isActive ? 'publicado' : 'oculto'}${count !== 1 ? 's' : ''}.`,
@@ -56,7 +57,7 @@ export function useProductSelection(products: AdminProductListRow[]) {
 
   async function confirmDelete() {
     const count = selectedIds.length;
-    const result = await bulkDeleteProducts(selectedIds);
+    const result = await guardAction(() => bulkDeleteProducts(selectedIds));
     setConfirmingDelete(false);
     finish(result, `${count} producto${count !== 1 ? 's' : ''} eliminado${count !== 1 ? 's' : ''}.`);
   }

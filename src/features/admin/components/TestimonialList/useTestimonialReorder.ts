@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 
 import { reorderTestimonials } from '@/features/admin/actions/testimonials';
+import { guardAction } from '@/features/admin/utils/guardAction';
 import type { Testimonial } from '@/lib/database/repositories/testimonials';
 
 export function useTestimonialReorder(
@@ -17,7 +18,7 @@ export function useTestimonialReorder(
     applyOrder(orderedIds);
     setIsSaving(true);
     try {
-      const result = await reorderTestimonials(orderedIds);
+      const result = await guardAction(() => reorderTestimonials(orderedIds));
 
       if (!result.success) {
         applyOrder(previousIds);

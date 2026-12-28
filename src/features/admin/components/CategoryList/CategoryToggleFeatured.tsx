@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 
 import { Button as ShadcnButton } from '@/components/ui/primitives/button';
 import { toggleCategoryFeatured } from '@/features/admin/actions/categories';
+import { guardAction } from '@/features/admin/utils/guardAction';
 
 interface CategoryToggleFeaturedProps {
   id: string;
@@ -22,7 +23,7 @@ export default function CategoryToggleFeatured({
   async function handleClick() {
     const next = !isFeatured;
     onLocalChange(id, next);
-    const result = await toggleCategoryFeatured(id, next);
+    const result = await guardAction(() => toggleCategoryFeatured(id, next));
     if (!result.success) {
       onLocalChange(id, !next);
       toast.error(`Error al actualizar destacada: ${result.error ?? 'Error desconocido'}`);

@@ -8,6 +8,7 @@ import { FormError, FormField } from '@/components/ui/FormField';
 import { Input } from '@/components/ui/Input';
 import { createPromoBanner, updatePromoBanner } from '@/features/admin/actions/promoBanners';
 import { FieldError } from '@/features/admin/components/ProductForm/FieldError';
+import { guardAction } from '@/features/admin/utils/guardAction';
 
 import PromoBannerFields from './Fields';
 import { type FieldErrors, fieldErrorsFromIssues, messageFromFailure } from './formErrors';
@@ -73,9 +74,9 @@ export default function PromoBannerEditor({
     setError(null);
     setFieldErrors({});
     try {
-      const result = bannerId
-        ? await updatePromoBanner(bannerId, toPayload(draft))
-        : await createPromoBanner(toPayload(draft));
+      const result = await guardAction(() => (bannerId
+        ? updatePromoBanner(bannerId, toPayload(draft))
+        : createPromoBanner(toPayload(draft))));
       if (!result.success) {
         setFieldErrors(fieldErrorsFromIssues(result.issues));
         setError(messageFromFailure(result));

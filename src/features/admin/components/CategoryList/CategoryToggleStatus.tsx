@@ -4,6 +4,7 @@ import { toast } from 'sonner';
 
 import ToggleSwitch from '@/components/ui/ToggleSwitch';
 import { toggleCategoryStatus } from '@/features/admin/actions/categories';
+import { guardAction } from '@/features/admin/utils/guardAction';
 
 interface CategoryToggleStatusProps {
   id: string;
@@ -20,7 +21,7 @@ export default function CategoryToggleStatus({
 }: CategoryToggleStatusProps) {
   async function handleChange(checked: boolean) {
     onLocalChange(id, checked);
-    const result = await toggleCategoryStatus(id, checked);
+    const result = await guardAction(() => toggleCategoryStatus(id, checked));
     if (!result.success) {
       onLocalChange(id, !checked);
       toast.error(`Error al cambiar estado: ${result.error ?? 'Error desconocido'}`);

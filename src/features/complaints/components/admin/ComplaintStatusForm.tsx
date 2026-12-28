@@ -6,6 +6,7 @@ import { useActionState } from 'react';
 import Button from '@/components/ui/Button';
 import { FormError, FormField } from '@/components/ui/FormField';
 import { Select, Textarea } from '@/components/ui/Input';
+import { guardAction } from '@/features/admin/utils/guardAction';
 
 import { updateComplaint } from '../../actions/updateComplaint';
 import { COMPLAINT_STATUSES } from '../../schemas/constants';
@@ -47,7 +48,7 @@ export default function ComplaintStatusForm({
         status: String(formData.get('status') ?? ''),
         providerResponse: String(formData.get('providerResponse') ?? ''),
       };
-      const result = await updateComplaint({ id, ...values });
+      const result = await guardAction(() => updateComplaint({ id, ...values }));
       if (!result.success) return { attempt: prev.attempt + 1, error: result.error, values };
       router.refresh();
       return { attempt: prev.attempt + 1, ok: true, values };

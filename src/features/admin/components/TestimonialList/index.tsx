@@ -18,6 +18,7 @@ import DragHandle from '@/components/ui/SortableList/DragHandle';
 import SortableItem from '@/components/ui/SortableList/SortableItem';
 import ToggleSwitch from '@/components/ui/ToggleSwitch';
 import { deleteTestimonial, toggleTestimonialStatus } from '@/features/admin/actions/testimonials';
+import { guardAction } from '@/features/admin/utils/guardAction';
 import {
   HOME_TESTIMONIAL_LIMIT,
   HOME_TESTIMONIAL_LIMIT_COPY,
@@ -75,7 +76,7 @@ export default function TestimonialList({
     setItems(
       rows.map((item) => (item.id === id ? { ...item, isActive } : item)),
     );
-    const result = await toggleTestimonialStatus(id, isActive);
+    const result = await guardAction(() => toggleTestimonialStatus(id, isActive));
     if (!result.success) {
       setItems(previous);
       toast.error(`No se pudo cambiar el estado: ${result.error ?? 'Error desconocido'}`);
@@ -86,7 +87,7 @@ export default function TestimonialList({
     if (togglingId) return;
     setTogglingId(id);
     try {
-      const result = await toggleTestimonialStatus(id, isActive);
+      const result = await guardAction(() => toggleTestimonialStatus(id, isActive));
       if (!result.success) {
         toast.error(`No se pudo cambiar el estado: ${result.error ?? 'Error desconocido'}`);
         return;
@@ -101,7 +102,7 @@ export default function TestimonialList({
     if (!pendingDelete) return;
     setIsDeleting(true);
     try {
-      const result = await deleteTestimonial(pendingDelete.id);
+      const result = await guardAction(() => deleteTestimonial(pendingDelete.id));
       if (!result.success) {
         toast.error(`No se pudo eliminar: ${result.error ?? 'Error desconocido'}`);
         return;

@@ -6,6 +6,7 @@ import { type ReactNode, useState } from 'react';
 import Button from '@/components/ui/Button';
 import { FormError } from '@/components/ui/FormField';
 import { createPromoBannerPair, updatePromoBannerPair } from '@/features/admin/actions/promoBanners';
+import { guardAction } from '@/features/admin/utils/guardAction';
 
 import PromoBannerFields from './Fields';
 import {
@@ -116,9 +117,9 @@ export default function PromoBannerPairEditor({
     try {
       const shared = { endsAt, isActive, name, startsAt };
       const payloads = [toPayload(drafts[0], shared), toPayload(drafts[1], shared)];
-      const result = bannerIds
-        ? await updatePromoBannerPair(bannerIds, payloads)
-        : await createPromoBannerPair(payloads);
+      const result = await guardAction(() => (bannerIds
+        ? updatePromoBannerPair(bannerIds, payloads)
+        : createPromoBannerPair(payloads)));
       if (!result.success) {
         setFieldErrors(fieldErrorsFromIssues(result.issues));
         setError(messageFromFailure(result));

@@ -1,6 +1,7 @@
 'use client';
 
 import { deleteFlowerType, renameFlowerType } from '@/features/admin/actions/flowerTypes';
+import { guardAction } from '@/features/admin/utils/guardAction';
 
 import TaxonomyManager, { type TaxonomyActionResult, type TaxonomyItem } from './TaxonomyManager';
 
@@ -61,12 +62,12 @@ export default function FlowerTypeManager({
       onToggle={onToggle}
       onAddPending={(name) => onAddPending(name)}
       onRename={async (oldName, newName): Promise<TaxonomyActionResult> => {
-        const r = await renameFlowerType(oldName, newName);
+        const r = await guardAction(() => renameFlowerType(oldName, newName));
         return r.success ? { success: true } : { success: false, error: r.error };
       }}
       onItemRenamedInForm={onItemRenamedInForm}
       onDelete={async (name): Promise<TaxonomyActionResult> => {
-        const r = await deleteFlowerType(name);
+        const r = await guardAction(() => deleteFlowerType(name));
         return r.success ? { success: true } : { success: false, error: r.error };
       }}
       onItemRemovedFromForm={onItemRemovedFromForm}

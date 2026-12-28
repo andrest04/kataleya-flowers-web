@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 
 import { deleteProduct, toggleProductStatus } from '@/features/admin/actions/products';
 import type { AdminProductListRow } from '@/features/admin/queries/products';
+import { guardAction } from '@/features/admin/utils/guardAction';
 
 export interface DeleteTarget {
   id: string;
@@ -25,7 +26,7 @@ export function useProductTable(initial: AdminProductListRow[]) {
   async function handleToggleStatus(id: string, isActive: boolean) {
     const previousItems = items;
     setItems((current) => current.map((product) => product.id === id ? { ...product, is_active: isActive } : product));
-    const result = await toggleProductStatus(id, isActive);
+    const result = await guardAction(() => toggleProductStatus(id, isActive));
     if (!result.success) {
       setItems(previousItems);
       toast.error(`Error al cambiar estado: ${result.error ?? 'Error desconocido'}`);
@@ -49,7 +50,7 @@ export function useProductTable(initial: AdminProductListRow[]) {
   async function confirmDelete() {
     if (!deleteTarget) return;
     setDeletingId(deleteTarget.id);
-    const result = await deleteProduct(deleteTarget.id);
+    const result = await guardAction(() => deleteProduct(deleteTarget.id));
     if (!result.success) {
       toast.error(`Error al eliminar: ${result.error ?? 'Error desconocido'}`);
     } else {

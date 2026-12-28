@@ -5,6 +5,7 @@ import { toast } from 'sonner';
 
 import { reorderProducts } from '@/features/admin/actions/products';
 import type { AdminProductListRow } from '@/features/admin/queries/products';
+import { guardAction } from '@/features/admin/utils/guardAction';
 
 export function useProductReorder(
   items: AdminProductListRow[],
@@ -17,7 +18,7 @@ export function useProductReorder(
     applyOrder(orderedIds);
     setIsSaving(true);
     try {
-      const result = await reorderProducts(orderedIds);
+      const result = await guardAction(() => reorderProducts(orderedIds));
 
       if (!result.success) {
         applyOrder(previousIds);

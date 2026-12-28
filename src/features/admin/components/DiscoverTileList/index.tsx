@@ -18,6 +18,7 @@ import DragHandle from '@/components/ui/SortableList/DragHandle';
 import SortableItem from '@/components/ui/SortableList/SortableItem';
 import ToggleSwitch from '@/components/ui/ToggleSwitch';
 import { deleteDiscoverTile, toggleDiscoverTileStatus } from '@/features/admin/actions/discoverTiles';
+import { guardAction } from '@/features/admin/utils/guardAction';
 import {
   HOME_DISCOVER_TILE_LIMIT,
   HOME_DISCOVER_TILE_LIMIT_COPY,
@@ -84,7 +85,7 @@ export default function DiscoverTileList({
     setItems(
       rows.map((item) => (item.id === id ? { ...item, isActive } : item)),
     );
-    const result = await toggleDiscoverTileStatus(id, isActive);
+    const result = await guardAction(() => toggleDiscoverTileStatus(id, isActive));
     if (!result.success) {
       setItems(previous);
       toast.error(`No se pudo cambiar el estado: ${result.error ?? 'Error desconocido'}`);
@@ -95,7 +96,7 @@ export default function DiscoverTileList({
     if (togglingId) return;
     setTogglingId(id);
     try {
-      const result = await toggleDiscoverTileStatus(id, isActive);
+      const result = await guardAction(() => toggleDiscoverTileStatus(id, isActive));
       if (!result.success) {
         toast.error(`No se pudo cambiar el estado: ${result.error ?? 'Error desconocido'}`);
         return;
@@ -110,7 +111,7 @@ export default function DiscoverTileList({
     if (!pendingDelete) return;
     setIsDeleting(true);
     try {
-      const result = await deleteDiscoverTile(pendingDelete.id);
+      const result = await guardAction(() => deleteDiscoverTile(pendingDelete.id));
       if (!result.success) {
         toast.error(`No se pudo eliminar: ${result.error ?? 'Error desconocido'}`);
         return;
