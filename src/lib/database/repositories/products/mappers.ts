@@ -41,7 +41,7 @@ function altOf(image: ProductImage | undefined): string {
 }
 
 export function deriveProductImages(images: ProductImage[]): DerivedProductImages {
-  const sorted = [...images].sort((a, b) => a.displayOrder - b.displayOrder);
+  const sorted = images.toSorted((a, b) => a.displayOrder - b.displayOrder);
   const primary = sorted.find((image) => image.isPrimary) ?? sorted[0];
   const galleryImages = sorted.filter((image) => !image.isPrimary);
   return {

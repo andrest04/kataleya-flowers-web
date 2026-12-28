@@ -115,8 +115,8 @@ export default async function BuscarPage({
       (productCountByCategory.get(product.categoryId) ?? 0) + 1,
     );
   }
-  const frequentCategories = [...categories]
-    .sort((left, right) => {
+  const frequentCategories = categories
+    .toSorted((left, right) => {
       const featuredDelta = Number(Boolean(right.isFeatured)) - Number(Boolean(left.isFeatured));
       if (featuredDelta !== 0) return featuredDelta;
       return (
