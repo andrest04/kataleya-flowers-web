@@ -9,7 +9,7 @@ export default function ConsentSettingsButton() {
       onClick={(event) => openConsentSettings(event.currentTarget)}
       className="block cursor-pointer py-1.5 text-left transition-colors hover:text-(--color-primary) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary)"
     >
-      Preferencias de analítica
+      Preferencias de cookies
     </button>
   );
 }
