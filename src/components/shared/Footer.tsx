@@ -2,6 +2,7 @@ import { ArrowRight, ChevronRight } from "lucide-react";
 import Link from "next/link";
 import { FaInstagram, FaWhatsapp } from "react-icons/fa";
 
+import ConsentSettingsButton from "@/components/shared/AnalyticsConsent/ConsentSettingsButton";
 import FooterAnchorLink from "@/components/shared/FooterAnchorLink";
 import Image from '@/components/ui/StoredImage';
 import { getCategories } from "@/features/catalog/queries/getCategories";
@@ -12,9 +13,10 @@ import type { SiteSettings } from "@/lib/siteSettings";
 
 interface FooterProps {
   settings: SiteSettings;
+  showAnalyticsSettings?: boolean;
 }
 
-export default async function Footer({ settings }: FooterProps) {
+export default async function Footer({ settings, showAnalyticsSettings = false }: FooterProps) {
   const categories = await getCategories();
   const whatsappLink = whatsappWithMessage(
     settings.phone,
@@ -114,6 +116,11 @@ export default async function Footer({ settings }: FooterProps) {
                     Libro de Reclamaciones
                   </Link>
                 </li>
+                {showAnalyticsSettings ? (
+                  <li>
+                    <ConsentSettingsButton />
+                  </li>
+                ) : null}
               </ul>
               <Link
                 href="/libro-de-reclamaciones"
