@@ -3,6 +3,8 @@
 import { usePathname } from "next/navigation";
 import { useCallback } from "react";
 
+import { preferredScrollBehavior } from "@/lib/prefersReducedMotion";
+
 interface UseAnchorNavigationOptions {
   isDrawerOpen?: boolean;
   closeDrawer?: () => void;
@@ -43,7 +45,7 @@ export function useAnchorNavigation({
       }
 
       const scrollToTarget = () => {
-        target.scrollIntoView({ behavior: "smooth", block: "start" });
+        target.scrollIntoView({ behavior: preferredScrollBehavior(), block: "start" });
       };
 
       if (isDrawerOpen) {

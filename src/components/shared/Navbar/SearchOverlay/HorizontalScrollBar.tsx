@@ -1,7 +1,11 @@
 "use client";
 
-import type { RefObject } from "react";
-import { useEffect, useState } from "react";
+import type { PointerEvent, RefObject } from "react";
+import { useEffect, useRef, useState } from "react";
+
+import { preferredScrollBehavior } from "@/lib/prefersReducedMotion";
+
+import { draggedScrollLeft, nearestSnapDelta, type ScrollBarDrag } from "./scrollBarDrag";
 
 interface HorizontalScrollBarProps {
   scrollRef: RefObject<HTMLDivElement | null>;
@@ -23,6 +27,7 @@ export default function HorizontalScrollBar({
   alwaysVisible = false,
 }: HorizontalScrollBarProps) {
   const [progress, setProgress] = useState<Progress>(HIDDEN_PROGRESS);
+  const dragRef = useRef<ScrollBarDrag | null>(null);
 
   useEffect(() => {
     const el = scrollRef.current;
@@ -30,6 +35,8 @@ export default function HorizontalScrollBar({
 
     const updateProgress = () => {
       if (el.scrollWidth <= el.clientWidth + 1) {
+        dragRef.current = null;
+        el.style.scrollSnapType = "";
         setProgress(HIDDEN_PROGRESS);
         return;
       }
@@ -74,55 +81,52 @@ export default function HorizontalScrollBar({
       mutationObserver.disconnect();
       el.removeEventListener("scroll", scheduleUpdate);
       window.removeEventListener("resize", scheduleUpdate);
+      dragRef.current = null;
+      el.style.scrollSnapType = "";
     };
   }, [scrollRef]);
 
-  const handlePointerDown = (downEvent: React.PointerEvent<HTMLDivElement>) => {
+  const handlePointerDown = (event: PointerEvent<HTMLDivElement>) => {
     const el = scrollRef.current;
-    const track = downEvent.currentTarget.parentElement;
-    if (!el || !track) return;
+    const track = event.currentTarget.parentElement;
+    if (!el || !track || event.button !== 0) return;
 
-    downEvent.preventDefault();
-    const trackWidth = track.clientWidth;
-    const thumbWidth = (progress.thumbPercent / 100) * trackWidth;
-    const travelRange = trackWidth - thumbWidth;
-    const startX = downEvent.clientX;
-    const startScrollLeft = el.scrollLeft;
     const maxScroll = el.scrollWidth - el.clientWidth;
+    if (maxScroll <= 0) return;
 
-    const handlePointerMove = (moveEvent: PointerEvent) => {
-      if (travelRange <= 0) return;
-      const deltaRatio = (moveEvent.clientX - startX) / travelRange;
-      el.scrollLeft = startScrollLeft + deltaRatio * maxScroll;
+    event.preventDefault();
+    event.currentTarget.setPointerCapture(event.pointerId);
+    const thumbWidth = (progress.thumbPercent / 100) * track.clientWidth;
+    dragRef.current = {
+      startX: event.clientX,
+      startScrollLeft: el.scrollLeft,
+      travelRange: track.clientWidth - thumbWidth,
+      maxScroll,
     };
+    el.style.scrollSnapType = "none";
+  };
 
-    const handlePointerUp = () => {
-      document.removeEventListener("pointermove", handlePointerMove);
-      document.removeEventListener("pointerup", handlePointerUp);
+  const handlePointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    const el = scrollRef.current;
+    if (!el || !dragRef.current) return;
+    el.scrollLeft = draggedScrollLeft(dragRef.current, event.clientX);
+  };
 
-      const paddingLeft = Number.parseFloat(getComputedStyle(el).paddingLeft) || 0;
-      const snapLeft = el.getBoundingClientRect().left + paddingLeft;
-      const children = Array.from(el.children) as HTMLElement[];
-      const nearest = children.reduce<HTMLElement | null>((closest, child) => {
-        const distance = Math.abs(child.getBoundingClientRect().left - snapLeft);
-        if (!closest) return child;
-        const closestDistance = Math.abs(closest.getBoundingClientRect().left - snapLeft);
-        return distance < closestDistance ? child : closest;
-      }, null);
+  const finishDrag = () => {
+    const el = scrollRef.current;
+    if (!el || !dragRef.current) return;
+    dragRef.current = null;
 
-      if (nearest) {
-        const delta = nearest.getBoundingClientRect().left - snapLeft;
-        el.scrollTo({ left: el.scrollLeft + delta, behavior: "smooth" });
-      }
-
-      el.style.scrollSnapType = "";
-    };
-
-    if (maxScroll > 0) {
-      el.style.scrollSnapType = "none";
-      document.addEventListener("pointermove", handlePointerMove);
-      document.addEventListener("pointerup", handlePointerUp);
+    const paddingLeft = Number.parseFloat(getComputedStyle(el).paddingLeft) || 0;
+    const delta = nearestSnapDelta(
+      Array.from(el.children, (child) => child.getBoundingClientRect().left),
+      el.getBoundingClientRect().left + paddingLeft,
+    );
+    if (delta !== null) {
+      el.scrollTo({ left: el.scrollLeft + delta, behavior: preferredScrollBehavior() });
     }
+
+    el.style.scrollSnapType = "";
   };
 
   if (!progress.visible && !alwaysVisible) return null;
@@ -138,7 +142,11 @@ export default function HorizontalScrollBar({
     >
       <div
         onPointerDown={handlePointerDown}
-        className={`${isLarge ? "h-2" : "h-1.5"} cursor-grab rounded-full bg-(--color-primary) active:cursor-grabbing`}
+        onPointerMove={handlePointerMove}
+        onPointerUp={finishDrag}
+        onPointerCancel={finishDrag}
+        onLostPointerCapture={finishDrag}
+        className={`${isLarge ? "h-2 before:-inset-y-2" : "h-1.5 before:-inset-y-2.25"} relative cursor-grab touch-pan-y rounded-full bg-(--color-primary) before:absolute before:left-1/2 before:w-full before:min-w-6 before:-translate-x-1/2 before:content-[''] active:cursor-grabbing`}
         style={{
           width: `${progress.thumbPercent}%`,
           marginLeft: `${progress.offsetPercent}%`,

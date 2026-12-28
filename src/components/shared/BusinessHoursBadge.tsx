@@ -4,12 +4,15 @@ import { useEffect, useState } from "react";
 
 import { isOpenNow, type SiteHours } from "@/lib/siteSettings";
 
+const BADGE_CLASS_NAME =
+  "inline-block w-24 rounded-full py-1 text-center text-xs font-semibold";
+
 interface BusinessHoursBadgeProps {
   hours: SiteHours;
 }
 
 export default function BusinessHoursBadge({ hours }: BusinessHoursBadgeProps) {
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState<boolean | null>(null);
 
   useEffect(() => {
     const updateOpenState = () => {
@@ -26,9 +29,17 @@ export default function BusinessHoursBadge({ hours }: BusinessHoursBadgeProps) {
     };
   }, [hours]);
 
+  if (open === null) {
+    return (
+      <span aria-hidden="true" className={`invisible ${BADGE_CLASS_NAME}`}>
+        &nbsp;
+      </span>
+    );
+  }
+
   return (
     <span
-      className="rounded-full px-3 py-1 text-xs font-semibold"
+      className={BADGE_CLASS_NAME}
       style={{
         backgroundColor: open ? "var(--color-accent)" : "var(--color-primary)",
         color: "var(--color-cream)",

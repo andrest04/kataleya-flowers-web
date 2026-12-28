@@ -49,12 +49,12 @@ export default function SearchBar({
         onChange={(e) => setSearchQuery(e.target.value)}
         onKeyDown={onKeyDown}
         placeholder="Buscar flores..."
-        className="w-full bg-transparent font-body text-base text-(--color-dark) outline-none [&::-webkit-search-cancel-button]:appearance-none"
+        className="w-full bg-transparent font-body text-base text-(--color-dark) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary) [&::-webkit-search-cancel-button]:appearance-none"
         aria-label="Buscar productos"
         role="combobox"
         aria-autocomplete="list"
         aria-expanded={isExpanded}
-        aria-controls="search-listbox"
+        aria-controls={isExpanded ? "search-listbox" : undefined}
         aria-activedescendant={activeDescendant}
       />
       <button

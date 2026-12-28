@@ -4,12 +4,12 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { useCallback, useEffect, useId, useRef, useState } from 'react';
 
 import HorizontalScrollBar from '@/components/shared/Navbar/SearchOverlay/HorizontalScrollBar';
+import { preferredScrollBehavior } from '@/lib/prefersReducedMotion';
 
 interface CarouselProps {
   children: React.ReactNode;
   ariaLabel: string;
   leftInsetClassName?: string;
-  /** Escape a parent's own horizontal padding via 100vw. Skip when the parent is already unpadded — vw always includes the scrollbar, which offsets the breakout by its width. */
   fullBleed?: boolean;
 }
 
@@ -56,13 +56,9 @@ export default function Carousel({
 
     if (!carousel) return;
 
-    const prefersReducedMotion =
-      typeof window !== 'undefined' &&
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
     carousel.scrollBy({
       left: direction * Math.max(carousel.clientWidth * 0.8, 240),
-      behavior: prefersReducedMotion ? 'auto' : 'smooth',
+      behavior: preferredScrollBehavior(),
     });
   }
 

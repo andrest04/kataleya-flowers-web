@@ -102,12 +102,14 @@ export default function MobileDrawer({
               name="q"
               autoComplete="off"
               placeholder="Buscar flores…"
-              className="flex-1 bg-transparent text-base md:text-sm font-body text-dark outline-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary)"
+              className="flex-1 bg-transparent text-base md:text-sm font-body text-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary)"
               aria-label="Buscar productos"
               role="combobox"
               aria-autocomplete="list"
               aria-expanded={searchResults.length > 0}
-              aria-controls="mobile-search-listbox"
+              aria-controls={
+                searchResults.length > 0 ? "mobile-search-listbox" : undefined
+              }
               aria-activedescendant={activeDescendant}
             />
           </form>
@@ -129,23 +131,35 @@ export default function MobileDrawer({
                 role="listbox"
                 aria-label="Resultados de búsqueda"
               >
-                {searchResults.map((result, index) => (
-                  <li
-                    key={`${result.categorySlug}/${result.slug}`}
-                    {...getOptionProps(index)}
-                    className="aria-selected:bg-surface"
-                  >
-                    <SearchResultItem
-                      imageUrl={result.imageUrl}
-                      name={result.name}
-                      subtitle={result.categoryName}
-                      price={`${result.hasVariants ? "Desde " : ""}S/${result.price}`}
+                {searchResults.map((result, index) => {
+                  const optionProps = getOptionProps(index);
+
+                  return (
+                    <li
+                      key={`${result.categorySlug}/${result.slug}`}
+                      id={optionProps.id}
+                      role="option"
+                      aria-selected={optionProps["aria-selected"]}
+                      tabIndex={-1}
                       onClick={() =>
                         handleResultClick(result.categorySlug, result.slug)
                       }
-                    />
-                  </li>
-                ))}
+                      onKeyDown={(event) => {
+                        if (event.key === "Enter") {
+                          handleResultClick(result.categorySlug, result.slug);
+                        }
+                      }}
+                      className="cursor-pointer aria-selected:bg-surface"
+                    >
+                      <SearchResultItem
+                        imageUrl={result.imageUrl}
+                        name={result.name}
+                        subtitle={result.categoryName}
+                        price={`${result.hasVariants ? "Desde " : ""}S/${result.price}`}
+                      />
+                    </li>
+                  );
+                })}
               </ul>
               <Link
                 href={`/buscar?q=${encodeURIComponent(searchQuery)}`}

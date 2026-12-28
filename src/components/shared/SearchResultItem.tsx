@@ -7,7 +7,6 @@ interface SearchResultItemProps {
   name: string;
   subtitle: string;
   price: string;
-  onClick: () => void;
 }
 
 export default function SearchResultItem({
@@ -15,25 +14,13 @@ export default function SearchResultItem({
   name,
   subtitle,
   price,
-  onClick,
 }: SearchResultItemProps) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="flex w-full cursor-pointer items-center gap-3 px-4 py-3 text-left transition-colors duration-150"
-      style={{ borderBottom: '1px solid var(--color-border)' }}
-      onMouseEnter={(e) => {
-        e.currentTarget.style.backgroundColor = 'var(--color-surface)';
-      }}
-      onMouseLeave={(e) => {
-        e.currentTarget.style.backgroundColor = 'transparent';
-      }}
-    >
+    <div className="flex w-full items-center gap-3 border-b border-(--color-border) px-4 py-3 text-left transition-colors duration-150 hover:bg-(--color-surface)">
       <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded-lg">
         <Image
           src={imageUrl}
-          alt={name}
+          alt=""
           fill
           sizes="40px"
           className="object-cover"
@@ -59,6 +46,6 @@ export default function SearchResultItem({
       >
         {price}
       </span>
-    </button>
+    </div>
   );
 }
