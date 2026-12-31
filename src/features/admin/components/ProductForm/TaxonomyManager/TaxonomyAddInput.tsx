@@ -55,7 +55,7 @@ export default function TaxonomyAddInput({
           if (e.key === 'Escape') onCancel();
         }}
         placeholder={placeholder}
-        className={`rounded-full px-3 py-1.5 text-sm border outline-none focus:ring-1 ${ADD_INPUT_WIDTH_CLASS}`}
+        className={`rounded-full px-3 py-1.5 text-base md:text-sm border outline-none focus:ring-1 ${ADD_INPUT_WIDTH_CLASS}`}
         style={{
           borderColor: 'var(--color-border)',
           color: 'var(--color-dark)',

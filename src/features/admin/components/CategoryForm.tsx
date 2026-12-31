@@ -127,12 +127,14 @@ export default function CategoryForm({ category }: CategoryFormProps) {
                     autoSlugRef.current = true;
                   }
                 }}
-                className="text-xs underline text-(--color-primary) hover:opacity-80 cursor-pointer"
-                aria-label="Regenerar la dirección web desde el nombre. Cambiarla puede romper enlaces públicos ya indexados."
-                title="Cambiar la dirección web puede romper enlaces públicos ya indexados."
+                className="hit-area text-xs underline text-(--color-primary) hover:opacity-80 cursor-pointer"
+                aria-label="Regenerar la dirección web desde el nombre"
               >
                 Regenerar
               </button>
+            )}
+            {isEditing && (
+              <InfoTooltip label="Cambiar la dirección web puede romper enlaces públicos ya indexados." />
             )}
           </div>
         </FormField>
@@ -169,7 +171,7 @@ export default function CategoryForm({ category }: CategoryFormProps) {
           />
         </FormField>
 
-        <FormField label="Imagen" htmlFor="imageUrl">
+        <FormField label="Imagen">
           <input type="hidden" name="imageUrl" value={imageUrl} />
           <ImageUploader
             value={imageUrl}

@@ -24,7 +24,7 @@ interface ProductFiltersProps {
 }
 
 const FIELD_CLASS =
-  'h-11 w-full rounded-xl px-3 text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary)';
+  'h-11 w-full rounded-xl px-3 text-base md:text-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary)';
 
 export default function ProductFilters({ categories, query, resultCount }: ProductFiltersProps) {
   const router = useRouter();
@@ -51,33 +51,40 @@ export default function ProductFilters({ categories, query, resultCount }: Produ
       style={{ background: 'var(--color-white)', border: '1px solid var(--color-border)' }}
     >
       <div className="grid gap-3 md:grid-cols-[minmax(0,2fr)_repeat(3,minmax(0,1fr))]">
-        <form
-          role="search"
-          onSubmit={(event) => {
-            event.preventDefault();
-            navigate({ search: searchDraft.trim() });
-          }}
-        >
-          <label htmlFor={searchId} className="mb-1 block text-xs font-medium text-(--color-muted)">
-            Buscar por nombre
-          </label>
-          <div className="relative">
-            <Search
-              className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-(--color-muted)"
-              aria-hidden="true"
-              strokeWidth={1.8}
-            />
-            <input
-              id={searchId}
-              type="search"
-              value={searchDraft}
-              onChange={(event) => setSearchDraft(event.target.value)}
-              placeholder="Ej. rosas rojas"
-              className={`${FIELD_CLASS} pl-9`}
-              style={{ border: '1px solid var(--color-border)' }}
-            />
-          </div>
-        </form>
+        <search>
+          <form
+            onSubmit={(event) => {
+              event.preventDefault();
+              navigate({ search: searchDraft.trim() });
+            }}
+          >
+            <label htmlFor={searchId} className="mb-1 block text-xs font-medium text-(--color-muted)">
+              Buscar por nombre
+            </label>
+            <div className="relative">
+              <Search
+                className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-(--color-muted)"
+                aria-hidden="true"
+                strokeWidth={1.8}
+              />
+              <input
+                id={searchId}
+                type="search"
+                name="q"
+                autoComplete="off"
+                spellCheck={false}
+                autoCapitalize="none"
+                autoCorrect="off"
+                enterKeyHint="search"
+                value={searchDraft}
+                onChange={(event) => setSearchDraft(event.target.value)}
+                placeholder="Ej. rosas rojas"
+                className={`${FIELD_CLASS} pl-9`}
+                style={{ border: '1px solid var(--color-border)' }}
+              />
+            </div>
+          </form>
+        </search>
 
         <ProductFilterSelect
           label="Categoría"

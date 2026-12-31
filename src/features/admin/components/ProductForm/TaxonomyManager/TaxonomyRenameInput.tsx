@@ -38,7 +38,7 @@ export default function TaxonomyRenameInput({
           }
           if (e.key === 'Escape') onCancel();
         }}
-        className="rounded-full px-3 py-1 text-sm border outline-none focus:ring-1"
+        className="rounded-full px-3 py-1 text-base md:text-sm border outline-none focus:ring-1"
         style={{
           borderColor: 'var(--color-border)',
           color: 'var(--color-dark)',

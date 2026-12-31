@@ -84,7 +84,7 @@ export default function ProductTable({
         </p>
       ) : null}
       <div className="hidden overflow-hidden rounded-xl md:block" style={{ border: '1px solid var(--color-border)' }}>
-        <Table style={{ fontFamily: 'var(--font-body)' }}>
+        <Table aria-label="Productos" style={{ fontFamily: 'var(--font-body)' }}>
           <ProductTableHeader
             allSelected={selection.allSelected}
             someSelected={selection.selectedCount > 0}

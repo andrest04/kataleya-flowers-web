@@ -61,7 +61,7 @@ export default function ProductGalleryManager({
                     <StoredImage src={url} alt="" fill sizes="64px" className="object-cover" />
                     {index === 0 ? (
                       <span
-                        className="absolute inset-x-0 bottom-0 py-0.5 text-center text-[10px] font-semibold uppercase"
+                        className="absolute inset-x-0 bottom-0 py-0.5 text-center text-[0.625rem] font-semibold uppercase"
                         style={{ background: 'var(--color-primary)', color: 'var(--color-white)' }}
                       >
                         Principal
