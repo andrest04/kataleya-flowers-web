@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useState } from 'react';
 
+import PasswordInput from '@/components/ui/PasswordInput';
 import type { LoginFailure } from '@/features/admin/actions/auth';
 import { clearStaleSessionAction, loginAction } from '@/features/admin/actions/auth';
 import { BUSINESS } from '@/lib/constants';
@@ -83,7 +84,7 @@ export default function LoginPage() {
     <main
       id="main-content"
       tabIndex={-1}
-      className="min-h-screen flex items-center justify-center px-4"
+      className="min-h-dvh flex items-center justify-center px-4"
       style={{ background: 'var(--color-cream)' }}
     >
       <div className="w-full max-w-sm">
@@ -100,6 +101,7 @@ export default function LoginPage() {
         </div>
 
         <form
+          method="post"
           onSubmit={(e) => void handleSubmit(e)}
           className="space-y-5 p-8 rounded-2xl"
           style={{
@@ -117,7 +119,10 @@ export default function LoginPage() {
             </label>
             <input
               id="email"
+              name="email"
               type="email"
+              spellCheck={false}
+              enterKeyHint="next"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
@@ -141,9 +146,10 @@ export default function LoginPage() {
             >
               Contraseña
             </label>
-            <input
+            <PasswordInput
               id="password"
-              type="password"
+              name="password"
+              enterKeyHint="go"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
@@ -160,7 +166,7 @@ export default function LoginPage() {
             <div className="mt-2 text-right">
               <Link
                 href="/recuperar-contrasena"
-                className="text-sm underline underline-offset-4"
+                className="hit-area text-sm underline underline-offset-4"
                 style={{ color: 'var(--color-primary)' }}
               >
                 ¿Olvidaste tu contraseña?
@@ -180,7 +186,7 @@ export default function LoginPage() {
             className="w-full py-3 rounded-lg text-sm font-medium transition-opacity disabled:opacity-60 cursor-pointer disabled:cursor-not-allowed"
             style={{ background: 'var(--color-primary)', color: 'var(--color-white)' }}
           >
-            {loading ? 'Ingresando...' : 'Ingresar'}
+            {loading ? 'Ingresando…' : 'Ingresar'}
           </button>
         </form>
       </div>

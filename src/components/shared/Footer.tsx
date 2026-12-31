@@ -4,6 +4,7 @@ import { FaInstagram, FaWhatsapp } from "react-icons/fa";
 
 import ConsentSettingsButton from "@/components/shared/AnalyticsConsent/ConsentSettingsButton";
 import FooterAnchorLink from "@/components/shared/FooterAnchorLink";
+import NewTabHint from "@/components/ui/NewTabHint";
 import Image from '@/components/ui/StoredImage';
 import { getCategories } from "@/features/catalog/queries/getCategories";
 import { whatsappWithMessage } from "@/lib/contactLinks";
@@ -42,7 +43,7 @@ export default async function Footer({ settings, showAnalyticsSettings = false }
               className="flex w-full max-w-sm items-center justify-between border border-(--color-dark) bg-(--color-white) px-4 py-3 text-sm font-semibold transition-colors hover:bg-(--color-surface) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-secondary)"
             >
               Pedir por WhatsApp
-              <span className="sr-only"> (se abre en una pestaña nueva)</span>
+              <NewTabHint />
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </Link>
           </div>
@@ -147,7 +148,7 @@ export default async function Footer({ settings, showAnalyticsSettings = false }
                 <li>
                   <FooterAnchorLink
                     href="#nosotros"
-                    className="transition-colors hover:text-(--color-primary) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-secondary)"
+                    className="hit-area transition-colors hover:text-(--color-primary) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-secondary)"
                   >
                     Nosotros
                   </FooterAnchorLink>
@@ -168,21 +169,19 @@ export default async function Footer({ settings, showAnalyticsSettings = false }
             href={settings.instagram}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={`Seguir a ${settings.name} en Instagram`}
+            aria-label={`Seguir a ${settings.name} en Instagram (se abre en una pestaña nueva)`}
             className="-m-3 p-3 transition-opacity hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-secondary)"
           >
             <FaInstagram size={20} aria-hidden="true" />
-            <span className="sr-only"> (se abre en una pestaña nueva)</span>
           </a>
           <a
             href={whatsappLink}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label={`Escribir a ${settings.name} por WhatsApp`}
+            aria-label={`Escribir a ${settings.name} por WhatsApp (se abre en una pestaña nueva)`}
             className="-m-3 p-3 transition-opacity hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-secondary)"
           >
             <FaWhatsapp size={20} aria-hidden="true" />
-            <span className="sr-only"> (se abre en una pestaña nueva)</span>
           </a>
         </div>
       </div>
@@ -191,7 +190,7 @@ export default async function Footer({ settings, showAnalyticsSettings = false }
         <div className="px-4 pt-5 pb-[18px] sm:px-6 lg:px-[77px]">
           <FooterAnchorLink
             href="#contacto"
-            className="inline-flex items-center gap-1 font-body text-sm font-semibold transition-colors hover:text-(--color-primary) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-secondary)"
+            className="hit-area inline-flex items-center gap-1 font-body text-sm font-semibold transition-colors hover:text-(--color-primary) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-secondary)"
           >
             Entregas en {settings.location}
             <ChevronRight className="h-4 w-4" aria-hidden="true" />

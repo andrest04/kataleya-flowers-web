@@ -10,7 +10,7 @@ export default async function NotFoundContent() {
   return (
     <main
       id="main-content"
-      className="flex min-h-[70vh] flex-col items-center justify-center px-4 py-24 text-center"
+      className="flex min-h-[70dvh] flex-col items-center justify-center px-4 py-24 text-center"
       style={{ background: 'var(--color-cream)' }}
     >
       <Image
@@ -20,6 +20,7 @@ export default async function NotFoundContent() {
         width={179}
         height={144}
         unoptimized
+        loading="eager"
         className="h-auto w-56 opacity-80 sm:w-64"
       />
 

@@ -83,11 +83,11 @@ function LightboxInner({
   }, [open, hasMultiple]);
 
   function handleTouchStart(e: React.TouchEvent) {
-    touchStartX.current = e.touches[0]?.clientX ?? null;
+    touchStartX.current = e.touches.length === 1 ? (e.touches[0]?.clientX ?? null) : null;
   }
 
   function handleTouchEnd(e: React.TouchEvent) {
-    if (touchStartX.current === null) return;
+    if (touchStartX.current === null || e.touches.length > 0) return;
     const endX = e.changedTouches[0]?.clientX ?? touchStartX.current;
     const delta = endX - touchStartX.current;
     touchStartX.current = null;
@@ -146,7 +146,7 @@ function LightboxInner({
                 >
                   <DialogPrimitive.Title className="sr-only">{alt}</DialogPrimitive.Title>
 
-                  <div className="relative w-full h-full max-w-5xl max-h-[85vh]">
+                  <div className="relative w-full h-full max-w-5xl max-h-[85dvh]">
                     <Image
                       src={currentSrc}
                       alt={currentAlt}

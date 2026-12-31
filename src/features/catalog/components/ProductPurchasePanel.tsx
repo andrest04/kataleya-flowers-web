@@ -190,7 +190,7 @@ export function ProductPurchasePanel({
           href={whatsappUrl}
           external
           fullWidth
-          className="font-body h-14"
+          className="font-body min-h-14"
         >
           <WhatsAppIcon className="h-5 w-5" />
           Pedir este ramo por WhatsApp
@@ -208,8 +208,9 @@ export function ProductPurchasePanel({
       <div
         aria-hidden={barHidden}
         inert={barHidden}
+        data-purchase-bar=""
         className={cn(
-          "fixed inset-x-0 bottom-0 z-50 flex items-center gap-4 border-t border-(--color-border) bg-(--color-white) px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] transition-transform duration-300 lg:hidden",
+          "fixed inset-x-0 bottom-0 z-50 flex items-center gap-4 border-t border-(--color-border) bg-(--color-white) px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] transition-transform duration-300 motion-reduce:transition-none lg:hidden",
           barHidden ? "translate-y-full" : "translate-y-0",
         )}
       >
@@ -221,7 +222,7 @@ export function ProductPurchasePanel({
           size="md"
           href={whatsappUrl}
           external
-          className="font-body h-12 min-w-0 flex-1 px-3 text-sm whitespace-nowrap"
+          className="font-body min-w-0 flex-1 px-3 text-sm whitespace-nowrap"
         >
           <WhatsAppIcon className="hidden h-5 w-5 min-[360px]:block" />
           Pedir por WhatsApp

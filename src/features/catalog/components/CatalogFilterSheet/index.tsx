@@ -118,6 +118,12 @@ export default function CatalogFilterSheet({
     return () => clearTimeout(timer);
   }, [priceMaxDraft]);
 
+  const resetPrice = () => {
+    setPriceMinDraft('0');
+    setPriceMaxDraft(String(maximumPrice));
+    onFiltersChange({ ...filters, priceMin: 0, priceMax: maximumPrice });
+  };
+
   const sortSectionRef = useRef<HTMLDetailsElement>(null);
   const selectSort = (option: CatalogSortOption) => {
     onSortChange(option);
@@ -161,7 +167,7 @@ export default function CatalogFilterSheet({
         className="z-[100] max-w-md gap-0 overflow-hidden rounded-lg border border-(--color-border) bg-(--color-cream) text-(--color-dark) shadow-2xl transition duration-300 data-[side=left]:inset-y-6 data-[side=left]:left-6 data-[side=left]:h-[calc(100%-3rem)] data-[side=left]:w-[calc(100%-3rem)] data-[side=left]:sm:max-w-md"
       >
         <SheetHeader className="flex-row items-start justify-between gap-4 px-7 pt-7 pb-3">
-          <SheetTitle className="mt-5 font-heading text-[32px] text-(--color-dark)">
+          <SheetTitle className="mt-5 font-heading text-[2rem] text-(--color-dark)">
             Filtrar y ordenar
           </SheetTitle>
           <SheetClose asChild>
@@ -193,10 +199,7 @@ export default function CatalogFilterSheet({
             priceMaxDraft={priceMaxDraft}
             onPriceMinDraftChange={setPriceMinDraft}
             onPriceMaxDraftChange={setPriceMaxDraft}
-            onReset={() => {
-              update('priceMin', 0);
-              update('priceMax', maximumPrice);
-            }}
+            onReset={resetPrice}
           />
 
           <ColorAccordion

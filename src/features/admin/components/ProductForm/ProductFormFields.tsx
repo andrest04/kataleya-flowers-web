@@ -1,7 +1,8 @@
 'use client';
 
 import { FormField } from '@/components/ui/FormField';
-import { Input, Select,Textarea } from '@/components/ui/Input';
+import InfoTooltip from '@/components/ui/InfoTooltip';
+import { Input, Select, Textarea } from '@/components/ui/Input';
 import type { ProductFormData } from '@/features/admin/types';
 import type { Category } from '@/lib/database/repositories/categories';
 
@@ -70,12 +71,14 @@ export default function ProductFormFields({
               <button
                 type="button"
                 onClick={regenerateSlug}
-                className="text-xs underline text-(--color-primary) hover:opacity-80 cursor-pointer"
-                aria-label="Regenerar slug desde el nombre. Cambiar el slug puede romper URLs públicas indexadas."
-                title="Cambiar el slug puede romper URLs públicas indexadas."
+                className="hit-area text-xs underline text-(--color-primary) hover:opacity-80 cursor-pointer"
+                aria-label="Regenerar slug desde el nombre"
               >
                 Regenerar
               </button>
+            )}
+            {isEditing && (
+              <InfoTooltip label="Cambiar el slug puede romper URLs públicas indexadas." />
             )}
           </div>
         </FormField>

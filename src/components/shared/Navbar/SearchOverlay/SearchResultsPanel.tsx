@@ -83,7 +83,7 @@ export default function SearchResultsPanel({
             id="search-listbox"
             role="listbox"
             aria-label="Productos"
-            className={`flex gap-8 overflow-x-auto lg:gap-10 ${SCROLLBAR_HIDDEN}`}
+            className={`flex gap-8 overflow-x-auto overscroll-x-contain lg:gap-10 ${SCROLLBAR_HIDDEN}`}
           >
             {searchResults.map((result, index) => (
               <SearchResultCard

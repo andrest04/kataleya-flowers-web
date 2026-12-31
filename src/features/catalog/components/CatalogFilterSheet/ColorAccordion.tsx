@@ -38,6 +38,7 @@ export default function ColorAccordion({
               {color.hex && (
                 <span
                   aria-hidden="true"
+                  data-color-swatch=""
                   className="size-4 rounded-full border border-(--color-border)"
                   style={{ backgroundColor: color.hex }}
                 />

@@ -1,7 +1,7 @@
 'use client';
 
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { useCallback, useEffect, useId, useRef, useState } from 'react';
+import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 
 import HorizontalScrollBar from '@/components/shared/Navbar/SearchOverlay/HorizontalScrollBar';
 import { preferredScrollBehavior } from '@/lib/prefersReducedMotion';
@@ -22,6 +22,9 @@ export default function Carousel({
   fullBleed = true,
 }: CarouselProps) {
   const carouselRef = useRef<HTMLDivElement>(null);
+  const previousButtonRef = useRef<HTMLButtonElement>(null);
+  const nextButtonRef = useRef<HTMLButtonElement>(null);
+  const pendingFocus = useRef<'previous' | 'next' | null>(null);
   const carouselId = useId();
   const [canScrollPrevious, setCanScrollPrevious] = useState(false);
   const [canScrollNext, setCanScrollNext] = useState(false);
@@ -32,9 +35,23 @@ export default function Carousel({
 
     if (!carousel) return;
 
-    setCanScrollPrevious(carousel.scrollLeft > 1);
-    setCanScrollNext(carousel.scrollLeft + carousel.clientWidth < carousel.scrollWidth - 1);
+    const hasPrevious = carousel.scrollLeft > 1;
+    const hasNext = carousel.scrollLeft + carousel.clientWidth < carousel.scrollWidth - 1;
+    const focused = document.activeElement;
+
+    if (focused && focused === nextButtonRef.current && !hasNext) pendingFocus.current = 'previous';
+    if (focused && focused === previousButtonRef.current && !hasPrevious) pendingFocus.current = 'next';
+
+    setCanScrollPrevious(hasPrevious);
+    setCanScrollNext(hasNext);
   }, []);
+
+  useLayoutEffect(() => {
+    const target = pendingFocus.current === 'previous' ? previousButtonRef : nextButtonRef;
+    if (pendingFocus.current === null || !target.current) return;
+    pendingFocus.current = null;
+    target.current.focus({ preventScroll: true });
+  }, [canScrollPrevious, canScrollNext]);
 
   useEffect(() => {
     const carousel = carouselRef.current;
@@ -78,7 +95,7 @@ export default function Carousel({
         <div
           ref={carouselRef}
           id={carouselId}
-          className={`scrollbar-hide flex snap-x snap-proximity gap-4 overflow-x-auto pr-8 pb-6 scroll-pr-8 sm:gap-5 sm:pr-12 sm:scroll-pr-12 sm:pb-7 lg:pr-16 lg:scroll-pr-16 ${leftInsetClassName ?? DEFAULT_LEFT_INSET}`}
+          className={`scrollbar-hide flex snap-x snap-proximity gap-4 overflow-x-auto overscroll-x-contain pr-8 pb-6 scroll-pr-8 sm:gap-5 sm:pr-12 sm:scroll-pr-12 sm:pb-7 lg:pr-16 lg:scroll-pr-16 ${leftInsetClassName ?? DEFAULT_LEFT_INSET}`}
           role="region"
           aria-label={ariaLabel}
           onScroll={updateScrollControls}
@@ -88,6 +105,7 @@ export default function Carousel({
 
         {canScrollPrevious && (
           <button
+            ref={previousButtonRef}
             type="button"
             aria-controls={carouselId}
             aria-label="Ver anteriores"
@@ -100,6 +118,7 @@ export default function Carousel({
 
         {canScrollNext && (
           <button
+            ref={nextButtonRef}
             type="button"
             aria-controls={carouselId}
             aria-label="Ver más"

@@ -75,6 +75,7 @@ export default function RecoveryRequestForm() {
 
   return (
     <form
+      method="post"
       ref={formRef}
       onSubmit={(event) => void handleSubmit(event)}
       noValidate

@@ -11,7 +11,7 @@ const CATALOG_LINK = ALL_LINKS.find((link) => link.href === "/catalogo");
 const OTHER_LINKS = ALL_LINKS.filter((link) => link.href !== "/catalogo");
 
 const LINK_BASE =
-  "group relative font-body text-[0.9rem] font-normal tracking-normal text-(--color-dark) visited:text-(--color-dark) transition-colors duration-200 hover:text-(--color-primary)";
+  "group hit-area font-body text-[0.9rem] font-normal tracking-normal text-(--color-dark) visited:text-(--color-dark) transition-colors duration-200 hover:text-(--color-primary)";
 
 const UNDERLINE =
   "absolute -bottom-1 left-0 h-px w-0 bg-(--color-primary) transition-[width] duration-300 group-hover:w-full";
@@ -62,14 +62,14 @@ export default function DesktopNav({
             className="flex h-8 w-6 cursor-pointer items-center justify-center text-(--color-dark) transition-colors duration-200 hover:text-(--color-primary)"
             aria-label="Ver categorías"
             aria-expanded={isCatalogMenuOpen}
-            aria-controls="catalog-menu"
+            aria-controls={isCatalogMenuOpen ? "catalog-menu" : undefined}
             onClick={(event) =>
               event.detail === 0 ? toggleCatalogMenu() : openCatalogMenu()
             }
             onBlur={handleCatalogMenuBlur}
           >
             <ChevronDown
-              className={`h-3.5 w-3.5 transition-transform duration-200 ${
+              className={`h-3.5 w-3.5 transition-transform duration-200 motion-reduce:transition-none ${
                 isCatalogMenuOpen ? "rotate-180" : ""
               }`}
               aria-hidden="true"

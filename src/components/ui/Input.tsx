@@ -37,7 +37,7 @@ interface SelectProps extends React.SelectHTMLAttributes<HTMLSelectElement> {
 }
 
 const selectClasses =
-  'w-full rounded-lg px-3 py-2 text-sm outline-none transition-colors focus:ring-2 border bg-surface text-foreground border-border';
+  'w-full rounded-lg px-3 py-2 text-base outline-none md:text-sm transition-colors focus:ring-2 border bg-surface text-foreground border-border';
 
 export function Select({ className = '', ref, ...props }: SelectProps) {
   return (

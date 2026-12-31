@@ -1,4 +1,7 @@
+import type { ChangeEvent } from 'react';
+
 import { FieldError } from '@/components/ui/FieldError';
+import PasswordInput from '@/components/ui/PasswordInput';
 
 interface RecoveryFieldProps {
   id: string;
@@ -27,6 +30,24 @@ export default function RecoveryField({
   const errorId = error ? `${id}-error` : undefined;
   const descriptionIds = [hintId, describedBy, errorId].filter(Boolean).join(' ') || undefined;
 
+  const inputProps = {
+    id,
+    name: id,
+    value,
+    onChange: (event: ChangeEvent<HTMLInputElement>) => onChange(event.target.value),
+    required: true,
+    'aria-required': true,
+    'aria-invalid': error ? true : undefined,
+    'aria-describedby': descriptionIds,
+    autoComplete,
+    className: 'w-full px-3 py-2.5 rounded-lg text-base md:text-sm outline-none transition-shadow focus:ring-2',
+    style: {
+      border: '1px solid var(--color-border)',
+      background: 'var(--color-cream)',
+      color: 'var(--color-dark)',
+    },
+  };
+
   return (
     <div>
       <label
@@ -36,28 +57,15 @@ export default function RecoveryField({
       >
         {label}
       </label>
-      <input
-        id={id}
-        name={id}
-        type={type}
-        value={value}
-        onChange={(event) => onChange(event.target.value)}
-        required
-        aria-required="true"
-        aria-invalid={error ? true : undefined}
-        aria-describedby={descriptionIds}
-        autoComplete={autoComplete}
-        className="w-full px-3 py-2.5 rounded-lg text-base md:text-sm outline-none transition-shadow focus:ring-2"
-        style={{
-          border: '1px solid var(--color-border)',
-          background: 'var(--color-cream)',
-          color: 'var(--color-dark)',
-        }}
-      />
       {hint && (
-        <p id={hintId} className="mt-1 text-xs" style={{ color: 'var(--color-muted)' }}>
+        <p id={hintId} className="mb-1.5 text-xs" style={{ color: 'var(--color-muted)' }}>
           {hint}
         </p>
+      )}
+      {type === 'password' ? (
+        <PasswordInput {...inputProps} />
+      ) : (
+        <input {...inputProps} type={type} spellCheck={false} />
       )}
       <FieldError id={errorId} message={error} />
     </div>

@@ -12,7 +12,7 @@ export default async function HeroSection() {
 
   if (!slide) {
     return (
-      <section id="hero" className="scroll-mt-20">
+      <section id="hero">
         <h1 className="sr-only">{`${settings.name} — Floristería en ${settings.location}`}</h1>
       </section>
     );

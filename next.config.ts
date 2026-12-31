@@ -2,7 +2,11 @@ import { withBotId } from "botid/next/config";
 import type { NextConfig } from "next";
 
 import { IMAGE_DEVICE_SIZES, IMAGE_SIZES } from "./src/lib/imageStorage/r2Url";
-import { buildSecurityHeaders } from "./src/lib/securityHeaders";
+import {
+  buildSecurityHeaders,
+  SAME_ORIGIN_RESOURCE_HEADER,
+  SAME_ORIGIN_RESOURCE_SOURCE,
+} from "./src/lib/securityHeaders";
 
 const nextConfig: NextConfig = {
   poweredByHeader: false,
@@ -19,6 +23,10 @@ const nextConfig: NextConfig = {
       {
         source: "/(.*)",
         headers: buildSecurityHeaders(process.env.R2_PUBLIC_URL),
+      },
+      {
+        source: SAME_ORIGIN_RESOURCE_SOURCE,
+        headers: [SAME_ORIGIN_RESOURCE_HEADER],
       },
     ];
   },

@@ -30,6 +30,17 @@ afterEach(() => {
 });
 
 describe('GET /api/images/source', () => {
+  it('refuses a cross-site request before fetching anything', async () => {
+    const request = new Request('https://site.example/api/images/source?url=https://img.example.com/productos/a/1600.webp', {
+      headers: { 'sec-fetch-site': 'cross-site' },
+    });
+
+    const response = await GET(request);
+
+    expect(response.status).toBe(403);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it.each(['https://img.example.com/productos/a/1600.webp'])('proxies the owned URL %s without following redirects', async (url) => {
     const image = await sharp({ create: { width: 2, height: 2, channels: 3, background: 'red' } }).webp().toBuffer();
     fetchMock.mockResolvedValue(new Response(new Uint8Array(image)));

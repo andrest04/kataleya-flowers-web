@@ -56,10 +56,10 @@ export default function SearchPage({
   return (
     <main
       id="main-content"
-      className="min-h-screen overflow-x-clip bg-(--color-cream) px-4 pb-16 pt-6 sm:px-12 lg:px-16"
+      className="min-h-dvh overflow-x-clip bg-(--color-cream) px-4 pb-16 pt-6 sm:px-12 lg:px-16"
     >
       <header className="mx-auto max-w-8xl">
-        <h1 className="text-center font-heading text-[28px] leading-[1.25] text-balance break-words text-(--color-primary) sm:text-[32px] lg:text-[40px]">
+        <h1 className="text-center font-heading text-[1.75rem] leading-[1.25] text-balance break-words text-(--color-primary) sm:text-[2rem] lg:text-[2.5rem]">
           {hasQuery ? `Resultados para “${query}”` : 'Busca en la tienda'}
         </h1>
         <SearchStoreForm query={query} announcement={announcement} />

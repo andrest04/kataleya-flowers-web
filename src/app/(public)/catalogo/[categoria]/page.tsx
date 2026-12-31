@@ -157,7 +157,7 @@ export default async function CategoriaPage({
   return (
     <main
       id="main-content"
-      className="min-h-screen overflow-x-clip bg-cream px-2 pb-16 pt-10 sm:px-2 lg:px-3"
+      className="min-h-dvh overflow-x-clip bg-cream px-2 pb-16 pt-10 sm:px-2 lg:px-3"
     >
       <JsonLd data={[breadcrumbLd, itemListLd]} />
       <div className="-mx-2 px-4 sm:-mx-2 sm:px-6 lg:-mx-3 lg:px-10">

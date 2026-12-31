@@ -60,9 +60,10 @@ export default function ItemFields({
               min="0"
               step="0.01"
               inputMode="decimal"
+              autoComplete="off"
               placeholder="85.00"
               aria-invalid={!!errors.claimedAmount}
-              aria-describedby="help-claimedAmount err-claimedAmount"
+              aria-describedby={errors.claimedAmount ? "help-claimedAmount err-claimedAmount" : "help-claimedAmount"}
             />
             <FieldHint id="help-claimedAmount">
               Solo si pagaste. Escríbelo en soles, por ejemplo 85.00.
@@ -86,7 +87,7 @@ export default function ItemFields({
           required
           aria-required="true"
           aria-invalid={!!errors.itemDescription}
-          aria-describedby="err-itemDescription"
+          aria-describedby={errors.itemDescription ? "err-itemDescription" : undefined}
         />
         <FieldError id="err-itemDescription" message={errors.itemDescription} />
       </FormField>

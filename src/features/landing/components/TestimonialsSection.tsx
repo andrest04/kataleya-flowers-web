@@ -13,7 +13,7 @@ export default async function TestimonialsSection({ location }: TestimonialsSect
   return (
     <section
       id="testimonios"
-      className="scroll-mt-20 bg-(--color-cream) pt-8 pb-16"
+      className="bg-(--color-cream) pt-8 pb-16"
     >
       <div className="mx-auto max-w-8xl px-4 sm:px-6 lg:px-8">
         <h2 className="font-heading text-3xl text-balance text-(--color-primary) sm:text-4xl">

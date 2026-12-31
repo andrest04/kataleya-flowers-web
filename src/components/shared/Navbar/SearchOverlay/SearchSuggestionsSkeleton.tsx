@@ -2,7 +2,7 @@ import { PANEL_CONTAINER } from "./constants";
 
 export default function SearchSuggestionsSkeleton() {
   return (
-    <div className={`${PANEL_CONTAINER} animate-pulse pt-6 pb-15`}>
+    <div className={`${PANEL_CONTAINER} motion-safe:animate-pulse pt-6 pb-15`}>
       <div className="flex flex-col gap-10 lg:flex-row lg:gap-10">
         <div className="lg:w-64 lg:shrink-0">
           <div className="mb-6 h-4 w-32 rounded bg-(--color-surface)" />

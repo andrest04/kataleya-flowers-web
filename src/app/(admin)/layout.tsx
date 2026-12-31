@@ -17,7 +17,7 @@ export default async function AdminLayout({
   await requireAdminOrRedirect();
 
   return (
-    <div className="flex min-h-screen" style={{ background: 'var(--color-cream)' }}>
+    <div className="flex min-h-dvh" style={{ background: 'var(--color-cream)' }}>
       <AdminSidebar />
       <main id="main-content" tabIndex={-1} className="flex-1 overflow-auto p-4 pb-24 md:p-8">
         {children}

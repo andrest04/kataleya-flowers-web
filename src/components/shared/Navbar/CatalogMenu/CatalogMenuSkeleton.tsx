@@ -2,7 +2,7 @@ import { PANEL_CONTAINER } from "../SearchOverlay/constants";
 
 export default function CatalogMenuSkeleton() {
   return (
-    <div className={`${PANEL_CONTAINER} animate-pulse pt-8`}>
+    <div className={`${PANEL_CONTAINER} motion-safe:animate-pulse pt-8`}>
       <div className="grid grid-cols-1 gap-10 lg:grid-cols-[1fr_1.2fr]">
         <ul className="flex flex-col gap-5">
           {Array.from({ length: 6 }, (_, index) => (

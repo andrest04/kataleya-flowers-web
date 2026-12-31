@@ -22,7 +22,7 @@ export default async function BestSellersSection({ categories }: BestSellersSect
   const bestSellersByTab = buildBestSellersByTab(products, tabCategories);
 
   return (
-    <section id="mas-vendidos" className="scroll-mt-20 py-12 sm:py-16">
+    <section id="mas-vendidos" className="py-12 sm:py-16">
       <div className="mx-auto max-w-[110rem] px-4 sm:px-6 lg:px-8">
         <h2 className="font-heading text-3xl leading-tight text-(--color-primary) sm:text-4xl lg:text-5xl">
           Más vendidos

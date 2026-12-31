@@ -24,7 +24,7 @@ export default function CatalogCategoryRow({
             src={category.imageUrl}
             alt={category.name}
             fill
-            className="object-cover transition-transform duration-500 group-hover:scale-[1.02]"
+            className="object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.02]"
             sizes="3rem"
           />
         )}

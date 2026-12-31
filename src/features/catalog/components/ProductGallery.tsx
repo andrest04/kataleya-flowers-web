@@ -86,7 +86,7 @@ export function ProductGallery({
         <div
           ref={scrollRef}
           onScroll={handleScroll}
-          className="scrollbar-hide flex h-full w-full snap-x snap-mandatory overflow-x-auto"
+          className="scrollbar-hide flex h-full w-full snap-x snap-mandatory overflow-x-auto overscroll-x-contain"
         >
           {allImages.map((src, i) => (
             <button

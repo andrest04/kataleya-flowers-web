@@ -15,7 +15,7 @@ export default function SearchFrequentSearches({
     <section aria-labelledby="buscar-frecuentes" className="text-center">
       <h2
         id="buscar-frecuentes"
-        className="font-heading text-[22px] leading-[1.25] text-(--color-dark)"
+        className="font-heading text-[1.375rem] leading-[1.25] text-(--color-dark)"
       >
         Explora por categoría
       </h2>

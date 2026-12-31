@@ -26,7 +26,7 @@ export default function ComplaintsTable({ complaints }: { complaints: Complaint[
         className="hidden overflow-x-auto rounded-xl border md:block"
         style={{ borderColor: 'var(--color-border)', background: 'var(--color-white)' }}
       >
-        <Table>
+        <Table aria-label="Reclamos">
           <TableHeader style={{ color: 'var(--color-muted)' }}>
             <TableRow className="border-b" style={{ borderColor: 'var(--color-border)' }}>
               <TableHead>N°</TableHead>

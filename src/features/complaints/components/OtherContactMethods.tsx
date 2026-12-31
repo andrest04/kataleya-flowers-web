@@ -1,6 +1,7 @@
 import { Mail, MapPin, MessageCircle } from 'lucide-react';
 import Link from 'next/link';
 
+import NewTabHint from '@/components/ui/NewTabHint';
 import { formatPhone } from '@/lib/formatPhone';
 import type { SiteSettings } from '@/lib/siteSettings';
 
@@ -18,21 +19,21 @@ export default function OtherContactMethods({ settings }: OtherContactMethodsPro
       label: 'WhatsApp',
       value: formatPhone(settings.phone),
       href: settings.whatsapp,
-      external: true,
+      kind: 'newTab',
     },
     {
       icon: Mail,
       label: 'Correo',
       value: settings.email,
       href: `mailto:${settings.email}`,
-      external: true,
+      kind: 'mail',
     },
     {
       icon: MapPin,
       label: 'Tienda',
       value: settings.address,
       href: '/#contacto',
-      external: false,
+      kind: 'route',
     },
   ] as const;
 
@@ -46,14 +47,14 @@ export default function OtherContactMethods({ settings }: OtherContactMethodsPro
       </p>
 
       <div className="mt-6 grid gap-8 sm:grid-cols-3 sm:gap-4 sm:divide-x sm:divide-(--color-border)">
-        {channels.map(({ icon: Icon, label, value, href, external }) => {
+        {channels.map(({ icon: Icon, label, value, href, kind }) => {
           const inner = (
             <>
               <Icon
                 size={28}
                 strokeWidth={1}
                 aria-hidden="true"
-                className="text-(--color-accent) transition-transform duration-200 group-hover:scale-110"
+                className="text-(--color-accent) transition-transform duration-200 motion-safe:group-hover:scale-110"
               />
               <span className="mt-2 block text-sm font-semibold text-(--color-dark)">{label}</span>
               <span className="block text-sm break-words text-(--color-dark) opacity-70">
@@ -62,20 +63,24 @@ export default function OtherContactMethods({ settings }: OtherContactMethodsPro
             </>
           );
 
-          return external ? (
+          if (kind === 'route') {
+            return (
+              <Link key={label} href={href} className={CARD_CLASS}>
+                {inner}
+              </Link>
+            );
+          }
+
+          return (
             <a
               key={label}
               href={href}
-              target="_blank"
-              rel="noopener noreferrer"
+              {...(kind === 'newTab' ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
               className={CARD_CLASS}
             >
               {inner}
+              {kind === 'newTab' ? <NewTabHint /> : null}
             </a>
-          ) : (
-            <Link key={label} href={href} className={CARD_CLASS}>
-              {inner}
-            </Link>
           );
         })}
       </div>
