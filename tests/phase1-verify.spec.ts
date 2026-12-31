@@ -340,7 +340,7 @@ test.describe("Phase 1 — C) Security headers en /", () => {
     expect(pp).toContain("geolocation=()");
   });
 
-  test("CSP en Report-Only (no enforced) y permite el dominio de fotos en img-src", async ({
+  test("CSP enforced sin nonce, política completa en Report-Only y permite el dominio de fotos en img-src", async ({
     request,
   }) => {
     const response = await request.get("/");
@@ -349,7 +349,11 @@ test.describe("Phase 1 — C) Security headers en /", () => {
     const cspReportOnly = headers["content-security-policy-report-only"];
     expect(cspReportOnly).toBeTruthy();
 
-    expect(headers["content-security-policy"]).toBeUndefined();
+    const enforced = headers["content-security-policy"] ?? "";
+    expect(enforced).toContain("frame-ancestors 'none'");
+    expect(enforced).toContain("base-uri 'none'");
+    expect(enforced).not.toContain("script-src");
+    expect(headers["cross-origin-resource-policy"]).toBe("same-origin");
 
     const imgSrcMatch = (cspReportOnly ?? "").match(/img-src[^;]*/);
     expect(imgSrcMatch, "img-src debe estar definido en CSP").not.toBeNull();

@@ -4,6 +4,7 @@ import path from 'node:path';
 import { NextResponse } from 'next/server';
 
 import { AdminAuthError, requireAdmin } from '@/features/admin/utils/auth';
+import { isCrossSiteRequest } from '@/lib/fetchMetadata';
 import { canonicalImageUrl } from '@/lib/imageStorage/ownedImageUrl';
 import { validateImageBytes } from '@/lib/imageStorage/validateImageBytes';
 
@@ -52,6 +53,10 @@ async function readCappedBody(response: Response, limit: number): Promise<Buffer
 }
 
 export async function GET(request: Request) {
+  if (isCrossSiteRequest(request.headers)) {
+    return NextResponse.json({ error: 'forbidden_origin' }, { status: 403 });
+  }
+
   try {
     await requireAdmin();
   } catch (err) {

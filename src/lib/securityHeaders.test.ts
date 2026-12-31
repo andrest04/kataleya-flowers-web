@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { buildSecurityHeaders } from './securityHeaders';
+import { buildSecurityHeaders, SAME_ORIGIN_RESOURCE_SOURCE } from './securityHeaders';
 
 function headers(r2PublicUrl?: string): Record<string, string> {
   return Object.fromEntries(buildSecurityHeaders(r2PublicUrl).map(({ key, value }) => [key, value]));
@@ -9,7 +9,7 @@ function headers(r2PublicUrl?: string): Record<string, string> {
 describe('buildSecurityHeaders', () => {
   it('enforces the directives that need no nonce', () => {
     expect(headers()['Content-Security-Policy']).toBe(
-      "frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'",
+      "frame-ancestors 'none'; object-src 'none'; base-uri 'none'; form-action 'self'; report-to csp-endpoint; report-uri /api/csp-report",
     );
   });
 
@@ -32,6 +32,15 @@ describe('buildSecurityHeaders', () => {
     expect(all['Referrer-Policy']).toBe('strict-origin-when-cross-origin');
     expect(all['Strict-Transport-Security']).toBe('max-age=63072000; includeSubDomains; preload');
     expect(all['Permissions-Policy']).toContain('camera=()');
+    expect(all['Permissions-Policy']).not.toContain('interest-cohort');
+  });
+
+  it('keeps shareable images out of the same-origin resource policy', () => {
+    const source = new RegExp(`^${SAME_ORIGIN_RESOURCE_SOURCE}$`);
+    for (const path of ['/', '/catalogo', '/login', '/api/images/source']) expect(source.test(path)).toBe(true);
+    for (const path of ['/_next/image', '/opengraph-image', '/images/hero.jpg', '/favicon.ico']) {
+      expect(source.test(path)).toBe(false);
+    }
   });
 
   it('allows images only from an https R2 origin', () => {

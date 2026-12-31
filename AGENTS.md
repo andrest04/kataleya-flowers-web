@@ -238,7 +238,7 @@ type LoginResult =
 - Unit tests (vitest) junto al código como `src/**/*.test.ts`; corren en CI (`.github/workflows/ci.yml`: lint strict + tsc + vitest) en cada PR y push a `main`.
 - E2E (Playwright) en `tests/` (+ `helpers/`). **`phase1-verify.spec.ts` = regression baseline, siempre verde.**
 - Specs admin leen `E2E_ADMIN_EMAIL` / `E2E_ADMIN_PASSWORD` del env — nunca hardcodear. Bug fuera de scope → `test.fixme` con razón.
-- `next.config.ts` (cabeceras en `src/lib/securityHeaders.ts`): HSTS, X-Frame-Options DENY, nosniff, Referrer-Policy, Permissions-Policy, COOP `same-origin-allow-popups`, `poweredByHeader: false`. CSP enforced solo con las directivas sin nonce (`frame-ancestors`, `object-src`, `base-uri`, `form-action`); la política completa sigue en **Report-Only** y reporta a `/api/csp-report` (público, no toca la base). Sin nonces: forzarían renderizado dinámico.
+- `next.config.ts` (cabeceras en `src/lib/securityHeaders.ts`): HSTS, X-Frame-Options DENY, nosniff, Referrer-Policy, Permissions-Policy, COOP `same-origin-allow-popups`, CORP `same-origin` salvo en imágenes, `poweredByHeader: false`. Los GET de `/api/admin/*` y `/api/images/source` rechazan `Sec-Fetch-Site: cross-site` (`src/lib/fetchMetadata.ts`). CSP enforced solo con las directivas sin nonce (`frame-ancestors`, `object-src`, `base-uri`, `form-action`); la política completa sigue en **Report-Only** y reporta a `/api/csp-report` (público, no toca la base). Sin nonces: forzarían renderizado dinámico.
 - Google Analytics solo carga en producción, tras aceptar el aviso (`components/shared/AnalyticsConsent`) y nunca en `/libro-de-reclamaciones` (`src/lib/analyticsConsent.ts`). `ANALYTICS_CONSENT_PREVIEW=1` muestra el aviso en local sin cargar GA.
 
 ---
