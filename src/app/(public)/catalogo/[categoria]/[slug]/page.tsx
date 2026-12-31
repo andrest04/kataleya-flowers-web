@@ -198,7 +198,7 @@ export default async function ProductoPage({
   return (
     <main
       id="main-content"
-      className="min-h-screen bg-cream pt-10 px-4 pb-28 sm:px-6 lg:px-8 lg:pb-12"
+      className="min-h-dvh bg-cream pt-10 px-4 pb-28 sm:px-6 lg:px-8 lg:pb-12"
     >
       <JsonLd data={[productLd, breadcrumbLd]} />
       <div className="max-w-8xl mx-auto">

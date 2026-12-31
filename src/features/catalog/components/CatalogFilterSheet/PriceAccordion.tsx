@@ -38,7 +38,7 @@ export default function PriceAccordion({
       </p>
       <div className="grid grid-cols-2 gap-3">
         <label className="block rounded-lg border border-(--color-border) bg-(--color-cream) px-3 py-2 font-body text-sm focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-(--color-primary)">
-          <span className="block text-[10px] font-semibold uppercase tracking-wide text-(--color-muted)">
+          <span className="block text-[0.625rem] font-semibold uppercase tracking-wide text-(--color-muted)">
             Desde
           </span>
           <span className="flex items-center gap-1">
@@ -57,7 +57,7 @@ export default function PriceAccordion({
           </span>
         </label>
         <label className="block rounded-lg border border-(--color-border) bg-(--color-cream) px-3 py-2 font-body text-sm focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-(--color-primary)">
-          <span className="block text-[10px] font-semibold uppercase tracking-wide text-(--color-muted)">
+          <span className="block text-[0.625rem] font-semibold uppercase tracking-wide text-(--color-muted)">
             Hasta
           </span>
           <span className="flex items-center gap-1">

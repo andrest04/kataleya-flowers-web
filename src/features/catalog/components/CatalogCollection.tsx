@@ -281,8 +281,9 @@ export default function CatalogCollection({
     <>
       <section
         aria-label="Opciones del catálogo"
+        data-catalog-toolbar=""
         className={cn(
-          'sticky z-50 mt-4 mb-6 ml-[calc(50%-50vw)] flex min-h-20 w-screen items-stretch border-y border-(--color-primary) bg-(--color-cream) transition-[top] duration-300 ease-out',
+          'sticky z-50 mt-4 mb-6 ml-[calc(50%-50vw)] flex min-h-20 w-screen items-stretch border-y border-(--color-primary) bg-(--color-cream) transition-[top] duration-300 ease-out motion-reduce:transition-none',
           isHeaderHidden ? 'top-0' : 'top-[calc(var(--navbar-height)-1px)]',
         )}
       >
