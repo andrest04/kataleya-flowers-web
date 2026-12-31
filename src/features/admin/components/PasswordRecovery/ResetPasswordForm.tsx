@@ -88,6 +88,7 @@ export default function ResetPasswordForm({ userId, secret }: ResetPasswordFormP
 
   return (
     <form
+      method="post"
       ref={formRef}
       onSubmit={(event) => void handleSubmit(event)}
       noValidate

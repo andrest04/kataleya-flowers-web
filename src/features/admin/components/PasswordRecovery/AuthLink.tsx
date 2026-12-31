@@ -9,7 +9,7 @@ export default function AuthLink({ href, children }: AuthLinkProps) {
   return (
     <Link
       href={href}
-      className="text-sm font-medium underline underline-offset-4"
+      className="hit-area text-sm font-medium underline underline-offset-4"
       style={{ color: 'var(--color-primary)' }}
     >
       {children}

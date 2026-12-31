@@ -11,7 +11,7 @@ export default function AuthShell({ title, description, children }: AuthShellPro
     <main
       id="main-content"
       tabIndex={-1}
-      className="min-h-screen flex items-center justify-center px-4 py-10"
+      className="min-h-dvh flex items-center justify-center px-4 py-10"
       style={{ background: 'var(--color-cream)' }}
     >
       <div className="w-full max-w-sm">
