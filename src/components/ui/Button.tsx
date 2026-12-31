@@ -3,6 +3,7 @@
 import { Loader2 } from 'lucide-react';
 import Link from 'next/link';
 
+import NewTabHint from '@/components/ui/NewTabHint';
 import { Button as ShadcnButton } from '@/components/ui/primitives/button';
 import { cn } from '@/lib/utils';
 
@@ -59,9 +60,9 @@ const variantClasses: Record<ButtonVariant, string> = {
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
-  sm: 'h-10 px-3 text-xs',
-  md: 'h-12 px-5 text-sm',
-  lg: 'h-14 px-7 text-sm tracking-[0.08em] uppercase',
+  sm: 'h-auto min-h-10 px-3 py-1.5 text-xs',
+  md: 'h-auto min-h-12 px-5 py-2 text-sm',
+  lg: 'h-auto min-h-14 px-7 py-2 text-sm tracking-[0.08em] uppercase',
 };
 
 export default function Button(props: ButtonProps) {
@@ -81,7 +82,7 @@ export default function Button(props: ButtonProps) {
     focusRing,
     sizeClasses[size],
     fullWidth && 'w-full',
-    'gap-2',
+    'max-w-full gap-2 text-center whitespace-normal',
     className,
   );
 
@@ -99,6 +100,7 @@ export default function Button(props: ButtonProps) {
             {...anchorProps}
           >
             {children}
+            <NewTabHint />
           </a>
         </ShadcnButton>
       );
@@ -125,7 +127,7 @@ export default function Button(props: ButtonProps) {
       style={style}
       {...buttonProps}
     >
-      {loading ? <Loader2 className="size-4 animate-spin" aria-hidden="true" /> : null}
+      {loading ? <Loader2 className="size-4 animate-spin motion-reduce:[animation-duration:3s]" aria-hidden="true" /> : null}
       {children}
     </ShadcnButton>
   );

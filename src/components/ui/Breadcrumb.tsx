@@ -29,7 +29,7 @@ export default function Breadcrumb({ items }: BreadcrumbProps) {
             <ShadcnBreadcrumbItem>
               {item.href ? (
                 <BreadcrumbLink asChild>
-                  <Link href={item.href}>{item.label}</Link>
+                  <Link href={item.href} className="hit-area">{item.label}</Link>
                 </BreadcrumbLink>
               ) : (
                 <BreadcrumbPage>{item.label}</BreadcrumbPage>

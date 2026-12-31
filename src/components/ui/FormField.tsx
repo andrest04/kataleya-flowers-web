@@ -1,3 +1,5 @@
+import { useId } from 'react';
+
 import { Label } from '@/components/ui/primitives/label';
 
 interface FormFieldProps {
@@ -9,13 +11,28 @@ interface FormFieldProps {
 }
 
 export function FormField({ action, children, htmlFor, label, required }: FormFieldProps) {
+  const labelId = useId();
+  const content = (
+    <>
+      {label}
+      {required && <span className="text-primary"> *</span>}
+    </>
+  );
+
   return (
-    <div className="space-y-1.5">
+    <div
+      className="space-y-1.5"
+      role={htmlFor ? undefined : 'group'}
+      aria-labelledby={htmlFor ? undefined : labelId}
+    >
       <div className="flex items-baseline justify-between gap-3">
-        <Label htmlFor={htmlFor}>
-          {label}
-          {required && <span className="text-primary"> *</span>}
-        </Label>
+        {htmlFor ? (
+          <Label htmlFor={htmlFor}>{content}</Label>
+        ) : (
+          <span id={labelId} className="text-sm leading-none font-medium">
+            {content}
+          </span>
+        )}
         {action}
       </div>
       {children}
