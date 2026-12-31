@@ -31,7 +31,7 @@ export default function SearchResultCard({
           src={result.imageUrl}
           alt={result.name}
           fill
-          className="object-cover transition-transform duration-500 group-hover:scale-[1.02] group-aria-selected:scale-[1.02]"
+          className="object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.02] motion-safe:group-aria-selected:scale-[1.02]"
           sizes="(max-width: 1024px) 50vw, 25vw"
         />
       </div>

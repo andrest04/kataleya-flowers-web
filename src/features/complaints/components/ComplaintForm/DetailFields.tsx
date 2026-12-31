@@ -79,6 +79,9 @@ export default function DetailFields({
       </fieldset>
 
       <FormField label="Detalle de lo ocurrido" required htmlFor="detail">
+        <FieldHint id="help-detail">
+          Cuéntanos qué pasó, cuándo y cómo, con los datos que recuerdes.
+        </FieldHint>
         <Textarea
           className={TEXTAREA_CLASS}
           id="detail"
@@ -88,11 +91,8 @@ export default function DetailFields({
           required
           aria-required="true"
           aria-invalid={!!errors.detail}
-          aria-describedby="help-detail err-detail"
+          aria-describedby={errors.detail ? "help-detail err-detail" : "help-detail"}
         />
-        <FieldHint id="help-detail">
-          Cuéntanos qué pasó, cuándo y cómo, con los datos que recuerdes.
-        </FieldHint>
         <FieldError id="err-detail" message={errors.detail} />
       </FormField>
 
@@ -101,6 +101,10 @@ export default function DetailFields({
         required
         htmlFor="consumerRequest"
       >
+        <FieldHint id="help-consumerRequest">
+          Dinos qué solución esperas, por ejemplo un cambio o la devolución de
+          tu pago.
+        </FieldHint>
         <Textarea
           className={TEXTAREA_CLASS}
           id="consumerRequest"
@@ -110,12 +114,8 @@ export default function DetailFields({
           required
           aria-required="true"
           aria-invalid={!!errors.consumerRequest}
-          aria-describedby="help-consumerRequest err-consumerRequest"
+          aria-describedby={errors.consumerRequest ? "help-consumerRequest err-consumerRequest" : "help-consumerRequest"}
         />
-        <FieldHint id="help-consumerRequest">
-          Dinos qué solución esperas, por ejemplo un cambio o la devolución de
-          tu pago.
-        </FieldHint>
         <FieldError id="err-consumerRequest" message={errors.consumerRequest} />
       </FormField>
     </div>

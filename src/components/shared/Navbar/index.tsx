@@ -75,7 +75,7 @@ export default function Navbar({ settings }: NavbarProps) {
         data-announcement={announcement ? "" : undefined}
         className="sticky top-0 z-[90] h-(--navbar-height) pointer-events-none [overflow-anchor:none]"
       >
-        <div
+        <header
           className={`h-(--navbar-height) transition-transform duration-300 ease-out motion-reduce:transition-none ${
             isHeaderHidden ? "pointer-events-none -translate-y-full" : "pointer-events-auto translate-y-0"
           }`}
@@ -86,7 +86,7 @@ export default function Navbar({ settings }: NavbarProps) {
             whatsappDefault={settings.messages.whatsappDefault}
           />
 
-          <header
+          <div
             onPointerEnter={prefetchForPointer}
             onFocus={prefetchDesktopOverlays}
             className={`h-14 sm:h-16 border-b border-(--color-primary) ${
@@ -107,10 +107,10 @@ export default function Navbar({ settings }: NavbarProps) {
               <div className="flex items-center justify-start">
                 <button
                   type="button"
-                  className="flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center text-(--color-primary) transition-opacity hover:opacity-70 md:hidden"
+                  className="flex size-[44px] shrink-0 cursor-pointer items-center justify-center text-(--color-primary) transition-opacity hover:opacity-70 md:hidden"
                   aria-label={isDrawerOpen ? "Cerrar menú" : "Abrir menú"}
                   aria-expanded={isDrawerOpen}
-                  aria-controls="nav-drawer"
+                  aria-controls={hasDrawerOpened && isDrawerOpen ? "nav-drawer" : undefined}
                   onPointerEnter={prefetchMobileDrawer}
                   onFocus={prefetchMobileDrawer}
                   onClick={() => (isDrawerOpen ? setIsDrawerOpen(false) : openDrawer())}
@@ -136,7 +136,7 @@ export default function Navbar({ settings }: NavbarProps) {
 
               <Link
                 href="/"
-                className="font-heading text-xl font-bold whitespace-nowrap uppercase tracking-[0.06em] leading-none sm:text-[1.75rem] sm:tracking-[0.1em] text-(--color-primary)"
+                className="hit-area max-w-full truncate py-1 font-heading text-[length:min(1.25rem,calc((100vw_-_3rem_-_88px)/11))] font-bold whitespace-nowrap uppercase tracking-[0.06em] leading-none sm:text-[1.75rem] sm:tracking-[0.1em] text-(--color-primary)"
               >
                 {settings.name}
               </Link>
@@ -144,7 +144,7 @@ export default function Navbar({ settings }: NavbarProps) {
               <div className="flex items-center justify-end">
                 <Link
                   href="/buscar"
-                  className="flex h-11 w-11 items-center justify-center text-(--color-primary) transition-opacity hover:opacity-70 md:hidden"
+                  className="flex size-[44px] shrink-0 items-center justify-center text-(--color-primary) transition-opacity hover:opacity-70 md:hidden"
                   aria-label="Buscar"
                 >
                   <Search className="h-5 w-5" aria-hidden="true" strokeWidth={2} />
@@ -183,8 +183,8 @@ export default function Navbar({ settings }: NavbarProps) {
               />
             )}
           </nav>
-        </header>
-      </div>
+        </div>
+      </header>
     </div>
 
       {(isSearchOpen || isCatalogMenuOpen) && (

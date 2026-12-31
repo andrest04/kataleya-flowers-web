@@ -36,7 +36,7 @@ export default function ConsumerFields({
           required
           aria-required="true"
           aria-invalid={!!errors.consumerName}
-          aria-describedby="err-consumerName"
+          aria-describedby={errors.consumerName ? "err-consumerName" : undefined}
         />
         <FieldError id="err-consumerName" message={errors.consumerName} />
       </FormField>
@@ -62,10 +62,14 @@ export default function ConsumerFields({
             id="consumerDocNumber"
             name="consumerDocNumber"
             defaultValue={values?.consumerDocNumber}
+            autoComplete="off"
+            autoCapitalize="characters"
+            autoCorrect="off"
+            spellCheck={false}
             required
             aria-required="true"
             aria-invalid={!!errors.consumerDocNumber}
-            aria-describedby="err-consumerDocNumber"
+            aria-describedby={errors.consumerDocNumber ? "err-consumerDocNumber" : undefined}
           />
           <FieldError
             id="err-consumerDocNumber"
@@ -84,7 +88,7 @@ export default function ConsumerFields({
           required
           aria-required="true"
           aria-invalid={!!errors.consumerAddress}
-          aria-describedby="err-consumerAddress"
+          aria-describedby={errors.consumerAddress ? "err-consumerAddress" : undefined}
         />
         <FieldError id="err-consumerAddress" message={errors.consumerAddress} />
       </FormField>
@@ -99,7 +103,7 @@ export default function ConsumerFields({
             type="tel"
             autoComplete="tel"
             aria-invalid={!!errors.consumerPhone}
-            aria-describedby="err-consumerPhone"
+            aria-describedby={errors.consumerPhone ? "err-consumerPhone" : undefined}
           />
           <FieldError id="err-consumerPhone" message={errors.consumerPhone} />
         </FormField>
@@ -111,10 +115,11 @@ export default function ConsumerFields({
             defaultValue={values?.consumerEmail}
             type="email"
             autoComplete="email"
+            spellCheck={false}
             required
             aria-required="true"
             aria-invalid={!!errors.consumerEmail}
-            aria-describedby="err-consumerEmail"
+            aria-describedby={errors.consumerEmail ? "err-consumerEmail" : undefined}
           />
           <FieldError id="err-consumerEmail" message={errors.consumerEmail} />
         </FormField>
@@ -140,8 +145,11 @@ export default function ConsumerFields({
             id="guardianName"
             name="guardianName"
             defaultValue={values?.guardianName}
+            autoComplete="off"
+            required
+            aria-required="true"
             aria-invalid={!!errors.guardianName}
-            aria-describedby="err-guardianName"
+            aria-describedby={errors.guardianName ? "err-guardianName" : undefined}
           />
           <FieldError id="err-guardianName" message={errors.guardianName} />
         </FormField>

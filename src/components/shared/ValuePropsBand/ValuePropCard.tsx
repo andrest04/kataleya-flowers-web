@@ -2,10 +2,11 @@ import type { LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 
 import FooterAnchorLink from '@/components/shared/FooterAnchorLink';
+import NewTabHint from '@/components/ui/NewTabHint';
 import { formatHours } from '@/lib/formatHours';
 
 const LINK_CLASS =
-  'font-body text-xs font-semibold tracking-[0.15em] uppercase underline underline-offset-4 transition-colors hover:text-(--color-primary) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary)';
+  'hit-area font-body text-xs font-semibold tracking-[0.15em] uppercase underline underline-offset-4 transition-colors hover:text-(--color-primary) focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary)';
 
 export interface ValueProp {
   Icon: LucideIcon;
@@ -41,7 +42,7 @@ export default function ValuePropCard({
       className={LINK_CLASS}
     >
       {linkLabel}
-      {isExternal ? <span className="sr-only"> (se abre en una pestaña nueva)</span> : null}
+      {isExternal ? <NewTabHint /> : null}
     </Link>
   );
 

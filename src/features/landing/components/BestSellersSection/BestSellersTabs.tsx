@@ -130,7 +130,7 @@ export default function BestSellersTabs({ bestSellersByTab, tabCategories }: Bes
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.2, ease: 'easeOut' }}
-            className="scrollbar-hide mt-8 flex snap-x snap-mandatory gap-4 overflow-x-scroll pb-6 sm:mt-10 sm:gap-6"
+            className="scrollbar-hide mt-8 flex snap-x snap-mandatory gap-4 overflow-x-scroll overscroll-x-contain pb-6 sm:mt-10 sm:gap-6"
             role="region"
             aria-label="Productos más vendidos"
           >

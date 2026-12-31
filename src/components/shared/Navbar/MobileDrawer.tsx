@@ -61,6 +61,7 @@ export default function MobileDrawer({
       }}
     >
       <SheetContent
+        id="nav-drawer"
         side="left"
         className="z-[95] flex w-72 max-w-[85vw] flex-col overflow-y-auto p-0"
         overlayClassName="z-[92]"
@@ -83,36 +84,41 @@ export default function MobileDrawer({
         </div>
 
         <div className="px-6 pt-6 pb-2">
-          <form
-            onSubmit={handleSearchSubmit}
-            role="search"
-            className="flex items-center gap-2 rounded-full border border-border bg-surface px-4 py-3"
-          >
-            <Search
-              className="h-4 w-4 shrink-0 text-muted"
-              aria-hidden="true"
-              strokeWidth={2}
-            />
-            <input
-              ref={searchInputRef}
-              type="search"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              onKeyDown={onKeyDown}
-              name="q"
-              autoComplete="off"
-              placeholder="Buscar flores…"
-              className="flex-1 bg-transparent text-base md:text-sm font-body text-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary)"
-              aria-label="Buscar productos"
-              role="combobox"
-              aria-autocomplete="list"
-              aria-expanded={searchResults.length > 0}
-              aria-controls={
-                searchResults.length > 0 ? "mobile-search-listbox" : undefined
-              }
-              aria-activedescendant={activeDescendant}
-            />
-          </form>
+          <search>
+            <form
+              onSubmit={handleSearchSubmit}
+              className="flex items-center gap-2 rounded-full border border-border bg-surface px-4 py-3"
+            >
+              <Search
+                className="h-4 w-4 shrink-0 text-muted"
+                aria-hidden="true"
+                strokeWidth={2}
+              />
+              <input
+                ref={searchInputRef}
+                type="search"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                onKeyDown={onKeyDown}
+                name="q"
+                autoComplete="off"
+                spellCheck={false}
+                autoCapitalize="none"
+                autoCorrect="off"
+                enterKeyHint="search"
+                placeholder="Buscar flores…"
+                className="flex-1 bg-transparent text-base md:text-sm font-body text-dark focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary)"
+                aria-label="Buscar productos"
+                role="combobox"
+                aria-autocomplete="list"
+                aria-expanded={searchResults.length > 0}
+                aria-controls={
+                  searchResults.length > 0 ? "mobile-search-listbox" : undefined
+                }
+                aria-activedescendant={activeDescendant}
+              />
+            </form>
+          </search>
 
           <p className="sr-only" aria-live="polite" aria-atomic="true">
             {searchQuery.trim().length === 0

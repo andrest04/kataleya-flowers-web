@@ -3,6 +3,7 @@ import { FaInstagram, FaWhatsapp } from 'react-icons/fa';
 
 import BusinessHoursBadge from '@/components/shared/BusinessHoursBadge';
 import Button from '@/components/ui/Button';
+import NewTabHint from '@/components/ui/NewTabHint';
 import { whatsappWithMessage } from '@/lib/contactLinks';
 import { formatHours } from '@/lib/formatHours';
 import type { SiteSettings } from '@/lib/siteSettings';
@@ -19,7 +20,7 @@ export default function ContactDetails({ settings }: ContactDetailsProps) {
       <div className="space-y-6">
         <div className="flex gap-4">
           <MapPin className="mt-0.5 size-5 shrink-0 text-(--color-primary)" aria-hidden="true" strokeWidth={1.8} />
-          <dl>
+          <dl className="min-w-0">
             <dt className="text-sm font-semibold text-(--color-dark)">Dónde estamos</dt>
             <dd className="mt-1 text-pretty text-(--color-dark)">{settings.address}</dd>
             <dd className="mt-2">
@@ -30,6 +31,7 @@ export default function ContactDetails({ settings }: ContactDetailsProps) {
                 className="inline-flex min-h-11 items-center text-sm font-semibold text-(--color-primary) underline underline-offset-4 transition-opacity hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary)"
               >
                 Cómo llegar
+                <NewTabHint />
               </a>
             </dd>
           </dl>
@@ -37,7 +39,7 @@ export default function ContactDetails({ settings }: ContactDetailsProps) {
 
         <div className="flex gap-4">
           <Clock className="mt-0.5 size-5 shrink-0 text-(--color-primary)" aria-hidden="true" strokeWidth={1.8} />
-          <dl>
+          <dl className="min-w-0">
             <dt className="flex flex-wrap items-center gap-2 text-sm font-semibold text-(--color-dark)">
               Horario de atención
               <BusinessHoursBadge hours={settings.hours} />
@@ -50,12 +52,12 @@ export default function ContactDetails({ settings }: ContactDetailsProps) {
 
         <div className="flex gap-4">
           <Mail className="mt-0.5 size-5 shrink-0 text-(--color-primary)" aria-hidden="true" strokeWidth={1.8} />
-          <dl>
+          <dl className="min-w-0">
             <dt className="text-sm font-semibold text-(--color-dark)">Correo</dt>
             <dd className="mt-1">
               <a
                 href={`mailto:${settings.email}`}
-                className="text-(--color-dark) underline underline-offset-4 transition-opacity hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary)"
+                className="hit-area wrap-anywhere text-(--color-dark) underline underline-offset-4 transition-opacity hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary)"
               >
                 {settings.email}
               </a>
@@ -78,11 +80,12 @@ export default function ContactDetails({ settings }: ContactDetailsProps) {
           href={settings.instagram}
           target="_blank"
           rel="noopener noreferrer"
-          className="inline-flex items-center gap-2 rounded-full px-4 py-3 text-sm font-semibold text-(--color-primary) transition-opacity hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary)"
+          className="inline-flex max-w-full items-center gap-2 rounded-full wrap-anywhere px-4 py-3 text-sm font-semibold text-(--color-primary) transition-opacity hover:opacity-70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary)"
           style={{ border: '1px solid var(--color-primary)' }}
         >
           <FaInstagram className="size-4" aria-hidden="true" />
           {settings.instagramHandle}
+          <NewTabHint />
         </a>
       </div>
     </div>

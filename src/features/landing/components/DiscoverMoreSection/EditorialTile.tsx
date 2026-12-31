@@ -2,6 +2,7 @@ import type { LucideIcon } from 'lucide-react';
 import Link from 'next/link';
 import { type ReactNode } from 'react';
 
+import NewTabHint from '@/components/ui/NewTabHint';
 import Image from '@/components/ui/StoredImage';
 
 interface EditorialTileProps {
@@ -76,6 +77,7 @@ export default function EditorialTile({
     return (
       <a href={href} target="_blank" rel="noopener noreferrer" className={className}>
         {content}
+        <NewTabHint />
       </a>
     );
   }

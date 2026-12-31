@@ -2,6 +2,8 @@
 
 import type { RefObject } from "react";
 
+import NewTabHint from "@/components/ui/NewTabHint";
+
 import DesktopSearch from "./DesktopSearch";
 
 interface DesktopActionsProps {
@@ -21,9 +23,10 @@ export default function DesktopActions({
         href={whatsappHref}
         target="_blank"
         rel="noopener noreferrer"
-        className="font-body text-[0.9rem] font-semibold text-(--color-primary) transition-colors duration-200 hover:text-(--color-dark)"
+        className="hit-area font-body text-[0.9rem] font-semibold text-(--color-primary) transition-colors duration-200 hover:text-(--color-dark)"
       >
         Pedir por WhatsApp
+        <NewTabHint />
       </a>
 
       <DesktopSearch onOpen={openSearch} triggerRef={searchTriggerRef} />

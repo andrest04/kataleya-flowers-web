@@ -56,6 +56,9 @@ export async function generateMetadata(): Promise<Metadata> {
       title: `${settings.name} — Floristería en ${settings.location}`,
       description,
     },
+    other: {
+      "text-scale": "scale",
+    },
   };
 }
 
