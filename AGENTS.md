@@ -39,7 +39,7 @@ Pre-commit (manual, no hay hooks): `bun run lint:strict` + `bun run typecheck` +
 - `bun test` y `bun run test` no son lo mismo: el segundo agrega `--parallel`, que aísla los mocks de cada archivo.
 - No crear un script llamado `lint` en `package.json`: `bun lint` lo ejecutaría en lugar del linter nativo.
 - `bunfig.toml` tiene `env = false`: Bun no carga `.env` por su cuenta, para que tests y scripts nunca usen credenciales reales sin pedirlo. Next sí lo carga; los scripts usan `--env-file=.env`.
-- `vercel.json` fija el runtime de las funciones en `1.4.x`, la línea más nueva que admite Vercel (beta). En `src/` no usar APIs exclusivas de Bun 1.5.
+- `vercel.json` fija el runtime de las funciones en `1.4.x`, la línea más nueva que admite Vercel (beta). Vercel también instala y compila con su Bun 1.4.x: `bun.lock` y el build deben funcionar en esa línea. En `src/` no usar APIs exclusivas de Bun 1.5.
 - `sharp`, `aws4fetch` y `pg` se quedan: `Bun.Image` no recorta (`fit: cover`), `Bun.S3Client` no envía `Cache-Control` y better-auth comparte el `Pool` de `pg`.
 
 **Safari y la cookie de sesión:** la cookie admin es `__Host-a_session`, que exige `Secure`. Chromium y Firefox tratan `http://localhost` como seguro; Safari/WebKit no, así que el login local en Safari solo funciona con `bun run dev -- --experimental-https` (incluido en Next, sin dependencia extra). No relajar `secure` para "arreglarlo".
