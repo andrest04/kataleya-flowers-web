@@ -1,7 +1,7 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { type Ref, useEffect, useState } from 'react';
+import { type Ref, useState } from 'react';
 import { toast } from 'sonner';
 
 import Button from '@/components/ui/Button';
@@ -49,14 +49,16 @@ export default function TestimonialList({
 }: TestimonialListProps) {
   const router = useRouter();
   const [items, setItems] = useState(initialItems);
+  const [syncedItems, setSyncedItems] = useState(initialItems);
   const [pendingDelete, setPendingDelete] = useState<Testimonial | null>(null);
   const [isDeleting, setIsDeleting] = useState(false);
   const [togglingId, setTogglingId] = useState<string | null>(null);
   const rows = items.length > 0 || initialItems.length === 0 ? items : initialItems;
 
-  useEffect(() => {
+  if (initialItems !== syncedItems) {
+    setSyncedItems(initialItems);
     setItems(initialItems);
-  }, [initialItems]);
+  }
 
   function applyOrder(orderedIds: string[]) {
     setItems((current) => {
