@@ -3,16 +3,13 @@
 // guardadas en la base de datos.
 //
 // Uso:
-//   node scripts/photos-to-r2.mjs <carpeta-de-la-copia>                           # solo prueba
-//   node --env-file=.env scripts/photos-to-r2.mjs <carpeta-de-la-copia> --apply   # sube las fotos
+//   bun scripts/photos-to-r2.mjs <carpeta-de-la-copia>                           # solo prueba
+//   bun --env-file=.env scripts/photos-to-r2.mjs <carpeta-de-la-copia> --apply   # sube las fotos
 //
 // La prueba revisa la copia, convierte las fotos en memoria y muestra cuánto pesan.
 // --apply necesita R2_ACCOUNT_ID, R2_ACCESS_KEY_ID, R2_SECRET_ACCESS_KEY, R2_BUCKET y
 // R2_PUBLIC_URL. Se puede repetir: las fotos que ya están en R2 no se vuelven a subir.
-// Node puede mostrar el aviso MODULE_TYPELESS_PACKAGE_JSON: es normal.
 
-import { createHash } from 'node:crypto';
-import { readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import { AwsClient } from 'aws4fetch';
@@ -51,17 +48,17 @@ console.log(apply ? 'modo: subir fotos' : 'modo: prueba (agrega --apply para sub
 const problems = [];
 
 function sha256(bytes) {
-  return createHash('sha256').update(bytes).digest('hex');
+  return Bun.SHA256.hash(bytes, 'hex');
 }
 
 async function readVerified(relativePath, expected) {
-  const bytes = await readFile(path.join(backup, relativePath));
+  const bytes = Buffer.from(await Bun.file(path.join(backup, relativePath)).bytes());
   if (sha256(bytes) !== expected) throw new Error(`${relativePath} no coincide con el manifiesto`);
   return bytes;
 }
 
 // 1. Revisar la copia y ver qué tabla usa cada foto
-const manifest = JSON.parse(await readFile(path.join(backup, 'manifest.json'), 'utf8'));
+const manifest = await Bun.file(path.join(backup, 'manifest.json')).json();
 if (manifest.problems.length > 0) fail('La copia está incompleta: haz una nueva antes de seguir');
 
 const photoIds = new Set(manifest.files.map(({ id }) => id));
@@ -183,7 +180,7 @@ if (problems.length > 0) {
     files: Object.fromEntries(newUrls),
     urls: Object.fromEntries([...oldUrls].map(([url, id]) => [url, newUrls.get(id)])),
   };
-  await writeFile(target, JSON.stringify(map, null, 2));
+  await Bun.write(target, JSON.stringify(map, null, 2));
   console.log(`\nTodas las fotos están en R2 y se ven en su URL pública.\nMapa de URLs: ${target}`);
 } else {
   console.log('\nPrueba correcta: no se subió ni se guardó nada');

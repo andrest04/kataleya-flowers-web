@@ -201,19 +201,20 @@ export default defineConfig([
 
   // 7.5. Scripts node — habilitar globals de Node para los scripts del repo.
   //      `scripts/*.mjs` son utilidades de build (ej. check-no-tailwind-config),
-  //      corren con Node y necesitan `process`, `console`, etc.
+  //      corren con Bun y necesitan `process`, `console`, etc.
   {
     name: 'project/scripts',
     files: ['scripts/**/*.{js,mjs}'],
     languageOptions: {
       globals: {
         ...globals.node,
+        Bun: 'readonly',
       },
     },
   },
 
   // 7.6. Migration scripts (offline tooling) — allow full console output.
-  //      These TypeScript scripts run via `npx tsx` outside the Next.js runtime.
+  //      These TypeScript scripts run via `bun` outside the Next.js runtime.
   //      They are never imported by app code and produce structured log output
   //      by design (progress reports, row counts, errors). `console.log` is
   //      intentional here, not a production leak.
@@ -222,6 +223,18 @@ export default defineConfig([
     files: ['scripts/migration/**/*.ts'],
     rules: {
       'no-console': 'off',
+    },
+  },
+
+  // 7.7. Unit tests — `vi.mock`, `vi.doMock` y `mock.module` de Bun devuelven una promesa solo si la
+  //      factory es async; Bun las espera por su cuenta.
+  {
+    name: 'project/bun-tests',
+    files: ['src/**/*.{test,integration}.ts', 'src/testSetup/**/*.ts'],
+    rules: {
+      '@typescript-eslint/no-floating-promises': ['error', {
+        allowForKnownSafeCalls: [{ from: 'package', name: ['mock', 'doMock', 'module'], package: 'bun:test' }],
+      }],
     },
   },
 

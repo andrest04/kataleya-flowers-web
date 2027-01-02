@@ -14,28 +14,35 @@ Landing + admin para **Kataleya Flowers**, florería real en Lima, Perú. Negoci
 
 ## Stack
 
-Next.js 16 (App Router, RSC por defecto) · React 19 · TS 5 strict · Tailwind v4 (CSS-only, sin `tailwind.config.*`) · Framer Motion 12 · @dnd-kit · lucide-react · Radix primitives · zod · Neon Postgres (`pg`) · better-auth (login, sobre Neon) · Cloudflare R2 (fotos) con sharp + aws4fetch · Resend (emails transaccionales) · BotID (login) · Vitest · Playwright · next/font/google (Crimson Text + Mulish).
+Next.js 16 (App Router, RSC por defecto) · React 19 · TS 5 strict · Tailwind v4 (CSS-only, sin `tailwind.config.*`) · Framer Motion 12 · @dnd-kit · lucide-react · Radix primitives · zod · Neon Postgres (`pg`) · better-auth (login, sobre Neon) · Cloudflare R2 (fotos) con sharp + aws4fetch · Resend (emails transaccionales) · BotID (login) · Bun 1.5 (gestor de paquetes, runtime, tests, lint y tipos) · Playwright · next/font/google (Crimson Text + Mulish).
 
 ## Comandos
 
 ```bash
-npm run dev          # next dev → localhost:3000
-npm run dev -- --experimental-https  # HTTPS local: necesario para probar el login admin en Safari
-npm run build        # prebuild (scripts/check-no-tailwind-config.mjs) + next build
-npm run lint:strict  # eslint . --max-warnings 0
-npx tsc --noEmit     # type-check
-npx vitest run       # unit tests (src/**/*.test.ts) — equivale a npm test
-npx vitest run --config vitest.integration.config.ts  # DocumentStore contra Postgres real; exige NEON_TEST_DATABASE_URL de una rama de Neon, nunca la principal
-node --env-file=.env scripts/create-admin.mjs --email=… --name=… --apply  # primer administrador en Neon (invita por correo)
-node --env-file=.env scripts/migrate-neon.mjs --apply  # aplica database/migrations (DATABASE_URL_UNPOOLED, conexión directa)
-npm run test:e2e     # playwright test (local, usa el webServer de playwright.config.ts)
-npx playwright test phase1-verify  # regression baseline (DEBE estar verde siempre)
-npm run doctor       # npx react-doctor@0.9.23 (versión exacta fijada) — lint/a11y/bundle/arquitectura
+bun run dev          # next dev → localhost:3000
+bun run dev -- --experimental-https  # HTTPS local: necesario para probar el login admin en Safari
+bun run build        # prebuild (scripts/check-no-tailwind-config.mjs) + next build
+bun run lint:strict  # bun lint . --max-warnings 0 (lee eslint.config.mjs)
+bun run typecheck     # bun check
+bun run test       # bun test --parallel (src/**/*.test.ts)
+bun run test:integration  # DocumentStore contra Postgres real; exige NEON_TEST_DATABASE_URL de una rama de Neon, nunca la principal
+bun --env-file=.env scripts/create-admin.mjs --email=… --name=… --apply  # primer administrador en Neon (invita por correo)
+bun --env-file=.env scripts/migrate-neon.mjs --apply  # aplica database/migrations (DATABASE_URL_UNPOOLED, conexión directa)
+bun run test:e2e     # playwright test (local, usa el webServer de playwright.config.ts)
+bunx playwright test phase1-verify  # regression baseline (DEBE estar verde siempre)
+bun run doctor       # bunx react-doctor@0.9.23 (versión exacta fijada) — lint/a11y/bundle/arquitectura
 ```
 
-Pre-commit (manual, no hay hooks): `npm run lint:strict` + `npx tsc --noEmit` + `npx vitest run`. CI (`.github/workflows/ci.yml`) corre los mismos tres en cada PR y push a `main`; es el gate de merge.
+Pre-commit (manual, no hay hooks): `bun run lint:strict` + `bun run typecheck` + `bun run test`. CI (`.github/workflows/ci.yml`) corre los mismos tres en cada PR y push a `main`; es el gate de merge.
 
-**Safari y la cookie de sesión:** la cookie admin es `__Host-a_session`, que exige `Secure`. Chromium y Firefox tratan `http://localhost` como seguro; Safari/WebKit no, así que el login local en Safari solo funciona con `npm run dev -- --experimental-https` (incluido en Next, sin dependencia extra). No relajar `secure` para "arreglarlo".
+**Bun:**
+- `bun test` y `bun run test` no son lo mismo: el segundo agrega `--parallel`, que aísla los mocks de cada archivo.
+- No crear un script llamado `lint` en `package.json`: `bun lint` lo ejecutaría en lugar del linter nativo.
+- `bunfig.toml` tiene `env = false`: Bun no carga `.env` por su cuenta, para que tests y scripts nunca usen credenciales reales sin pedirlo. Next sí lo carga; los scripts usan `--env-file=.env`.
+- `vercel.json` fija el runtime de las funciones en `1.4.x`, la línea más nueva que admite Vercel (beta). En `src/` no usar APIs exclusivas de Bun 1.5.
+- `sharp`, `aws4fetch` y `pg` se quedan: `Bun.Image` no recorta (`fit: cover`), `Bun.S3Client` no envía `Cache-Control` y better-auth comparte el `Pool` de `pg`.
+
+**Safari y la cookie de sesión:** la cookie admin es `__Host-a_session`, que exige `Secure`. Chromium y Firefox tratan `http://localhost` como seguro; Safari/WebKit no, así que el login local en Safari solo funciona con `bun run dev -- --experimental-https` (incluido en Next, sin dependencia extra). No relajar `secure` para "arreglarlo".
 
 ---
 
@@ -45,7 +52,7 @@ Invocar la skill **antes** de trabajar en el área — no improvisar a mano.
 
 | Skill | Cuándo |
 |---|---|
-| `react-doctor` | Antes de commitear cualquier cambio en componentes React. Existe como `npm run doctor`, pero la skill corre el triage completo. |
+| `react-doctor` | Antes de commitear cualquier cambio en componentes React. Existe como `bun run doctor`, pero la skill corre el triage completo. |
 | `better-accessibility` | Forms, modales, drag & drop, navegación por teclado, cualquier `aria-*`. |
 | `better-colors` | Cualquier cambio de color. La paleta es fija → casi siempre es verificar contraste, no proponer colores. |
 | `better-layout` | Maquetar o reordenar secciones/páginas nuevas. |
@@ -92,7 +99,7 @@ No las silencies: corrige la causa raíz o pide una excepción.
 | **No `@import url(...)` Google Fonts** en CSS | Render-blocking — usar `next/font/google`. |
 | **No duplicar `NAV_LINKS`** | Re-exportar de `src/lib/navigation.ts`. |
 | **Requieren aprobación explícita** | Tocar la paleta · agregar dependencias · modificar `app/layout.tsx` (afecta toda la app). |
-| **`server-only` en módulos con secretos** | Todo módulo que lee secretos (claves de R2, conexión de Neon, Resend) importa `'server-only'` en la primera línea: `src/lib/imageStorage/{r2Config,r2Client}.ts`, `src/lib/database/{index,neon/pool,neon/sharedPool,neon/provider}.ts`, `src/lib/auth/neon/index.ts`, `src/lib/email/resendProvider.ts`. El paquete lo trae `next` (sin dependencia propia); `vitest.config.ts` lo aliasa a `next/dist/compiled/server-only/empty.js` para los unit tests. Si un client component termina importándolo, el build falla — corregir el import, no quitar la guarda. |
+| **`server-only` en módulos con secretos** | Todo módulo que lee secretos (claves de R2, conexión de Neon, Resend) importa `'server-only'` en la primera línea: `src/lib/imageStorage/{r2Config,r2Client}.ts`, `src/lib/database/{index,neon/pool,neon/sharedPool,neon/provider}.ts`, `src/lib/auth/neon/index.ts`, `src/lib/email/resendProvider.ts`. El paquete lo trae `next` (sin dependencia propia); `src/testSetup/serverOnly.ts` (preload de `bunfig.toml`) lo reemplaza en los unit tests. Si un client component termina importándolo, el build falla — corregir el import, no quitar la guarda. |
 | **Nombres de tablas** | Salen de `COLLECTIONS` (`src/lib/database/collections.ts`), sin secretos ni `server-only`. |
 | **`lib/` no importa `features/`** | La dependencia va siempre `features → lib`. Reglas de un dominio viven en su feature (p. ej. `features/landing/rules/`), primitivas genéricas en `lib/`. |
 
@@ -235,7 +242,7 @@ type LoginResult =
 
 ## Tests / seguridad
 
-- Unit tests (vitest) junto al código como `src/**/*.test.ts`; corren en CI (`.github/workflows/ci.yml`: lint strict + tsc + vitest) en cada PR y push a `main`.
+- Unit tests (`bun:test`) junto al código como `src/**/*.test.ts`; corren en CI (`.github/workflows/ci.yml`: lint strict + `bun check` + `bun test`) en cada PR y push a `main`.
 - E2E (Playwright) en `tests/` (+ `helpers/`). **`phase1-verify.spec.ts` = regression baseline, siempre verde.**
 - Specs admin leen `E2E_ADMIN_EMAIL` / `E2E_ADMIN_PASSWORD` del env — nunca hardcodear. Bug fuera de scope → `test.fixme` con razón.
 - `next.config.ts` (cabeceras en `src/lib/securityHeaders.ts`): HSTS, X-Frame-Options DENY, nosniff, Referrer-Policy, Permissions-Policy, COOP `same-origin-allow-popups`, CORP `same-origin` salvo en imágenes, `poweredByHeader: false`. Los GET de `/api/admin/*` y `/api/images/source` rechazan `Sec-Fetch-Site: cross-site` (`src/lib/fetchMetadata.ts`). CSP enforced solo con las directivas sin nonce (`frame-ancestors`, `object-src`, `base-uri`, `form-action`); la política completa sigue en **Report-Only** y reporta a `/api/csp-report` (público, no toca la base). Sin nonces: forzarían renderizado dinámico.

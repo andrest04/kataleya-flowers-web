@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 
 import { BUSINESS } from './constants';
 import { isAllowedMapsHost, toMapsEmbedUrl } from './mapsEmbed';

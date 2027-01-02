@@ -34,7 +34,7 @@ Fija — variables en `globals.css`, nunca valores hardcodeados en código:
 
 ## Requisitos
 
-- Node.js 24+ (los scripts importan archivos `.ts`)
+- [Bun](https://bun.com) 1.5.0 (la versión fijada en `packageManager`)
 - Un proyecto de [Neon](https://neon.com)
 - Un bucket de [Cloudflare R2](https://developers.cloudflare.com/r2/) con dominio propio
 - Una API key de [Resend](https://resend.com)
@@ -42,9 +42,9 @@ Fija — variables en `globals.css`, nunca valores hardcodeados en código:
 ## Setup
 
 ```bash
-npm install
+bun install
 cp env.example .env          # renombrar a .env.example si preferís, y completar con credenciales reales
-npm run dev                  # http://localhost:3000
+bun run dev                  # http://localhost:3000
 ```
 
 ### Variables de entorno
@@ -64,26 +64,26 @@ npm run dev                  # http://localhost:3000
 Antes del primer arranque, crea las tablas y el primer administrador:
 
 ```bash
-node --env-file=.env scripts/migrate-neon.mjs --apply
-node --env-file=.env scripts/create-admin.mjs --email=ana@dominio.com --name="Ana Pérez" --apply
+bun --env-file=.env scripts/migrate-neon.mjs --apply
+bun --env-file=.env scripts/create-admin.mjs --email=ana@dominio.com --name="Ana Pérez" --apply
 ```
 
 ## Comandos
 
 ```bash
-npm run dev           # servidor de desarrollo
-npm run build         # build de producción
-npm run start         # sirve el build de producción
-npm run lint           # eslint .
-npm run lint:fix        # eslint . --fix
-npm run lint:strict      # eslint . --max-warnings 0 (el que corre en pre-commit)
-npx tsc --noEmit          # type-check
-npm run test:e2e           # suite completa de Playwright
-npx playwright test phase1-verify  # regression baseline, siempre debe estar en verde
-npm run doctor                      # react-doctor — lint/a11y/bundle/arquitectura, también corre en CI
+bun run dev           # servidor de desarrollo
+bun run build         # build de producción
+bun run start         # sirve el build de producción
+bun run lint:fix        # bun lint . --fix
+bun run lint:strict      # bun lint . --max-warnings 0 (el que corre en pre-commit)
+bun run typecheck          # bun check
+bun run test               # bun test --parallel
+bun run test:e2e           # suite completa de Playwright
+bunx playwright test phase1-verify  # regression baseline, siempre debe estar en verde
+bun run doctor                      # react-doctor — lint/a11y/bundle/arquitectura, también corre en CI
 ```
 
-Pre-commit (manual, no hay hooks): `npm run lint:strict` + `npx tsc --noEmit`.
+Pre-commit (manual, no hay hooks): `bun run lint:strict` + `bun run typecheck`.
 
 ## Estructura
 

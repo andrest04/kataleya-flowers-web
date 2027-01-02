@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'bun:test';
 
 import { BUSINESS } from '@/lib/constants';
 import { createOrderableCollectionRepository } from '@/lib/database/orderableCollection/factory';

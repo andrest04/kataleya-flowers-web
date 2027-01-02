@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
 
 const { canonicalImageUrl, isOwnedImageUrl } = await import('./ownedImageUrl');
 const { isOwnedR2UrlInFolder } = await import('./r2Ownership');

@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 
 import { toDocumentRecord } from './records';
 
@@ -13,7 +13,7 @@ describe('toDocumentRecord', () => {
       images: ['x'],
       price: 299.9,
     });
-    expect(record).toEqual({
+    expect(record).toEqual<unknown>({
       id: 'a',
       createdAt: '2026-06-12T21:27:00.740+00:00',
       updatedAt: '2026-06-13T00:00:00.000+00:00',

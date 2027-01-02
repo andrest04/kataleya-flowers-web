@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'bun:test';
 
 import type { SiteSettingsRecord } from '@/lib/database/repositories/siteSettings';
 import { defaultSiteSettings } from '@/lib/siteSettings';

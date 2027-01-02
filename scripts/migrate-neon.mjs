@@ -2,26 +2,23 @@
 // Todo va en una sola transacción: si algo falla, no queda nada a medias.
 //
 // Uso:
-//   node --env-file=.env scripts/migrate-neon.mjs           # solo muestra qué falta
-//   node --env-file=.env scripts/migrate-neon.mjs --apply   # aplica
+//   bun --env-file=.env scripts/migrate-neon.mjs           # solo muestra qué falta
+//   bun --env-file=.env scripts/migrate-neon.mjs --apply   # aplica
 //
 // Necesita DATABASE_URL_UNPOOLED (conexión directa). Un archivo ya aplicado no se edita:
 // se agrega uno nuevo con el número siguiente.
 
-import { createHash } from 'node:crypto';
-import { readdir, readFile } from 'node:fs/promises';
-
 import { connectDirect, inTransaction } from './lib/neon-client.mjs';
 
-const DIRECTORY = new URL('../database/migrations/', import.meta.url);
+const DIRECTORY = `${import.meta.dir}/../database/migrations`;
 const LOCK_KEY = 7_254_011;
 const apply = process.argv.includes('--apply');
 
-const names = (await readdir(DIRECTORY)).filter((name) => /^\d{4}_[a-z0-9_]+\.sql$/.test(name)).sort();
+const names = (await Array.fromAsync(new Bun.Glob('*.sql').scan(DIRECTORY))).filter((name) => /^\d{4}_[a-z0-9_]+\.sql$/.test(name)).sort();
 const migrations = await Promise.all(
   names.map(async (name) => {
-    const sql = (await readFile(new URL(name, DIRECTORY), 'utf8')).replaceAll('\r\n', '\n');
-    return { name, sql, checksum: createHash('sha256').update(sql).digest('hex') };
+    const sql = (await Bun.file(`${DIRECTORY}/${name}`).text()).replaceAll('\r\n', '\n');
+    return { name, sql, checksum: Bun.SHA256.hash(sql, 'hex') };
   }),
 );
 

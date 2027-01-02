@@ -1,8 +1,8 @@
 import { randomUUID } from 'node:crypto';
 
 import { getMigrations } from 'better-auth/db/migration';
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'bun:test';
 import type { Pool } from 'pg';
-import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { withVerifiedTls } from '@/lib/database/neon/connection';
 import { createNeonPool } from '@/lib/database/neon/pool';

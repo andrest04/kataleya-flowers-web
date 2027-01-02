@@ -1,5 +1,3 @@
-import fs from 'node:fs';
-
 const FORBIDDEN = [
   'tailwind.config.js',
   'tailwind.config.ts',
@@ -7,7 +5,8 @@ const FORBIDDEN = [
   'tailwind.config.cjs',
 ];
 
-const found = FORBIDDEN.filter((f) => fs.existsSync(f));
+const exists = await Promise.all(FORBIDDEN.map((name) => Bun.file(name).exists()));
+const found = FORBIDDEN.filter((_, index) => exists[index]);
 
 if (found.length > 0) {
   console.error(

@@ -3,8 +3,8 @@
 // se invitan desde /admin/administradores.
 //
 // Uso:
-//   node --env-file=.env scripts/create-admin.mjs --email=ana@dominio.com --name="Ana Pérez"           # prueba
-//   node --env-file=.env scripts/create-admin.mjs --email=ana@dominio.com --name="Ana Pérez" --apply
+//   bun --env-file=.env scripts/create-admin.mjs --email=ana@dominio.com --name="Ana Pérez"           # prueba
+//   bun --env-file=.env scripts/create-admin.mjs --email=ana@dominio.com --name="Ana Pérez" --apply
 //
 // Necesita DATABASE_URL_UNPOOLED, BETTER_AUTH_SECRET, RESEND_API_KEY, RESEND_FROM_EMAIL y SITE_URL.
 // Nunca muestra el enlace. Si el correo no sale, repite el comando: si la persona aún no creó

@@ -1,5 +1,5 @@
+import { beforeEach, describe, expect, it, vi } from 'bun:test';
 import { NextRequest } from 'next/server';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const requireAdmin = vi.hoisted(() => vi.fn(() => Promise.resolve()));
 const usage = vi.hoisted(() => vi.fn(() => Promise.resolve(['Ramo'])));

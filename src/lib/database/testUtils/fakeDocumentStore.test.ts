@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it } from 'bun:test';
 
 import type { DocumentRecord } from '../types';
 import { createFakeDocumentStore, type FakeDocumentStore } from './fakeDocumentStore';

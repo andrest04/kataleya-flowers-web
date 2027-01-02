@@ -2,15 +2,13 @@
 // Cambia las URLs de las fotos por las de R2 usando url-map.json.
 //
 // Uso:
-//   node --env-file=.env scripts/import-to-neon.mjs <carpeta-de-la-copia>                     # prueba
-//   node --env-file=.env scripts/import-to-neon.mjs <carpeta-de-la-copia> --apply
-//   node --env-file=.env scripts/import-to-neon.mjs <carpeta-de-la-copia> --apply --replace   # vacía antes
+//   bun --env-file=.env scripts/import-to-neon.mjs <carpeta-de-la-copia>                     # prueba
+//   bun --env-file=.env scripts/import-to-neon.mjs <carpeta-de-la-copia> --apply
+//   bun --env-file=.env scripts/import-to-neon.mjs <carpeta-de-la-copia> --apply --replace   # vacía antes
 //
 // La prueba copia y compara todo dentro de una transacción y luego la deshace. Necesita
 // DATABASE_URL_UNPOOLED y las tablas de migrate-neon.mjs. No muestra datos personales.
 
-import { createHash } from 'node:crypto';
-import { readFile } from 'node:fs/promises';
 import path from 'node:path';
 
 import { NEON_TABLE_NAMES, NEON_TABLES } from '../src/lib/database/neon/schema.ts';
@@ -25,7 +23,7 @@ const replace = args.includes('--replace');
 const [backup] = args.filter((arg) => !arg.startsWith('--'));
 if (!backup) fail('Indica la carpeta de la copia');
 
-const readJson = async (name) => JSON.parse(await readFile(path.join(backup, name), 'utf8'));
+const readJson = (name) => Bun.file(path.join(backup, name)).json();
 const manifest = await readJson('manifest.json');
 if (manifest.problems.length > 0) fail('La copia está incompleta: haz una nueva antes de seguir');
 const { urls } = await readJson('url-map.json').catch(() => fail('Falta url-map.json: antes copia las fotos a R2'));
@@ -42,11 +40,11 @@ function withR2Urls(value, table) {
 }
 
 async function readTable(table) {
-  const text = await readFile(path.join(backup, 'tables', `${table}.json`));
-  if (createHash('sha256').update(text).digest('hex') !== manifest.tables[table].sha256) {
+  const bytes = await Bun.file(path.join(backup, 'tables', `${table}.json`)).bytes();
+  if (Bun.SHA256.hash(bytes, 'hex') !== manifest.tables[table].sha256) {
     throw new Error(`${table} no coincide con el manifiesto`);
   }
-  return JSON.parse(text.toString('utf8')).map((source) => {
+  return JSON.parse(new TextDecoder().decode(bytes)).map((source) => {
     const extra = Object.keys(source).filter((key) => !key.startsWith('$') && !NEON_TABLES[table].includes(key));
     if (extra.length > 0) throw new Error(`${table}: columnas sin destino: ${extra.join(', ')}`);
     const row = {

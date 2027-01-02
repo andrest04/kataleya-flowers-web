@@ -1,5 +1,5 @@
+import { describe, expect, it } from 'bun:test';
 import sharp, { type Sharp } from 'sharp';
-import { describe, expect, it } from 'vitest';
 
 import { createR2Variants } from './r2Variants';
 

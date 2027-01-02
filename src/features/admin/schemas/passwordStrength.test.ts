@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 
 import { PASSWORD_CRITERIA, WEAK_PASSWORD_MESSAGE } from './passwordPolicy';
 import { estimatePasswordStrength, strongPasswordSchema } from './passwordStrength';

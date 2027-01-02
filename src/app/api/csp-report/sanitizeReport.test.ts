@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it } from 'bun:test';
 
 import { MAX_LOGGED_VIOLATIONS, sanitizeReport } from './sanitizeReport';
 

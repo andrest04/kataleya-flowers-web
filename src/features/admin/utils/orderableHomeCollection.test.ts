@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'bun:test';
 
 import { createOrderableCollectionRepository } from '@/lib/database/orderableCollection/factory';
 import type { OrderableCollectionConfig, OrderableRecord } from '@/lib/database/orderableCollection/types';
@@ -234,7 +234,7 @@ describe('createOrderableHomeCollection', () => {
 
       const failure = await collection.create({ fromFallbackId: undefined, isActive: true, toPayload: newWidget(true) });
 
-      expect(failure).toEqual(LIMIT_FAILURE);
+      expect(failure).toEqual<unknown>(LIMIT_FAILURE);
       expect(await storedWidgets()).toHaveLength(3);
     });
 
@@ -268,7 +268,7 @@ describe('createOrderableHomeCollection', () => {
 
       await expect(
         collection.create({ fromFallbackId: undefined, isActive: true, toPayload: newWidget(true) }),
-      ).resolves.toEqual(LIMIT_FAILURE);
+      ).resolves.toEqual<unknown>(LIMIT_FAILURE);
       await expect(
         collection.create({ fromFallbackId: undefined, isActive: false, toPayload: newWidget(false) }),
       ).resolves.toBeNull();
@@ -276,7 +276,7 @@ describe('createOrderableHomeCollection', () => {
     });
 
     it('exposes the limit failure', () => {
-      expect(buildCollection(base).limitFailure()).toEqual(LIMIT_FAILURE);
+      expect(buildCollection(base).limitFailure()).toEqual<unknown>(LIMIT_FAILURE);
     });
 
     it('blocks activating an inactive entry only when the others already fill the limit', async () => {
@@ -288,7 +288,7 @@ describe('createOrderableHomeCollection', () => {
       if (!inactive || !active) throw new Error('widgets were not seeded');
       const collection = buildCollection(base);
 
-      await expect(collection.activationFailure(inactive, true)).resolves.toEqual(LIMIT_FAILURE);
+      await expect(collection.activationFailure(inactive, true)).resolves.toEqual<unknown>(LIMIT_FAILURE);
       await expect(collection.activationFailure(inactive, false)).resolves.toBeNull();
       await expect(collection.activationFailure(active, true)).resolves.toBeNull();
     });
@@ -347,7 +347,7 @@ describe('createOrderableHomeCollection', () => {
       const activeId = active.id;
       const collection = buildCollection(base);
 
-      await expect(collection.toggle(inactiveId, true)).resolves.toEqual(LIMIT_FAILURE);
+      await expect(collection.toggle(inactiveId, true)).resolves.toEqual<unknown>(LIMIT_FAILURE);
       await expect(collection.toggle(activeId, false)).resolves.toBeNull();
       await expect(collection.toggle(inactiveId, true)).resolves.toBeNull();
       expect((await repository.findById(inactiveId))?.isActive).toBe(true);

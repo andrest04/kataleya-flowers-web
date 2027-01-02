@@ -1,0 +1,5 @@
+env = false
+
+[test]
+root = "src"
+preload = ["./src/testSetup/serverOnly.ts"]

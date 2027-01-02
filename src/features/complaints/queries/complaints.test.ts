@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeEach, describe, expect, it, vi } from 'bun:test';
 
 import { AuthError } from '@/lib/auth/errors';
 
@@ -59,7 +59,7 @@ describe('complaint queries authorization', () => {
     mocks.requireAdmin.mockResolvedValue({ id: 'admin-1' });
     mocks.complaintsRepository.findById.mockResolvedValue(complaint);
 
-    await expect(getComplaintById('complaint-1')).resolves.toBe(complaint);
+    await expect(getComplaintById('complaint-1')).resolves.toBe<unknown>(complaint);
 
     expect(mocks.requireAdmin).toHaveBeenCalledTimes(1);
     expect(mocks.complaintsRepository.findById).toHaveBeenCalledWith('complaint-1');

@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
+import { afterAll, afterEach, beforeAll, describe, expect, it } from 'bun:test';
 import type { Pool } from 'pg';
-import { afterAll, afterEach, beforeAll, describe, expect, it } from 'vitest';
 
 import { ConflictError } from '../errors';
 import type { DocumentRecord, DocumentStore } from '../types';
